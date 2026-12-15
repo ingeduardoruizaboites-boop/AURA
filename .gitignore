@@ -1,0 +1,35 @@
+# Android / Gradle
+.gradle/
+local.properties
+build/
+/app/build/
+/captures
+.externalNativeBuild
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Kotlin
+*.class
+*.kotlin_module
+
+# Firmas (jamás en repo)
+*.keystore
+*.jks
+keystore.properties
+
+# Logs y temporales
+*.log
+.DS_Store
+Thumbs.db
+
+# Codespaces
+.devcontainer/*.local
