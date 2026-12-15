@@ -15,12 +15,13 @@ Mapa real de módulos, dependencias y contratos. Contrastado con `settings.gradl
 | :core:playback | `core/playback/` | android.library + kotlin.android | `com.aura.core.playback` | Media3, MediaSessionService, un deck, cola, controles, audio focus. | Un solo propietario de sesión; sin IA/DSP pesado. |
 | :feature:library | `feature/library/` | android.library + kotlin.android | `com.aura.feature.library` | Biblioteca, búsqueda, artistas/álbumes, favoritos, listas manuales, exclusiones. | No es fuente de verdad ni ejecuta análisis pesado. |
 
-**Estado real (sesión 8):**
+**Estado real (sesión 9A):**
 - `:core:domain`: `Track` (con `path: String`), `Playlist`, `RepeatMode`; `PlaybackController`, `LibraryRepository` (interfaces). 10 tests JUnit verdes. Deps: `testImplementation(libs.junit)`.
-- `:core:media`: `TrackFilter` (object con `shouldExclude(path, durationMs)`) + `TrackFilterTest` (32 tests JVM verdes); `MediaStoreScanner` (query a MediaStore + filtro + construye `Track`, sin tests JVM — verificación en dispositivo). Deps: `implementation(project(":core:domain"))`, `testImplementation(libs.junit)`.
+- `:core:media`: `TrackFilter` + `TrackFilterTest` (32 tests); `MediaStoreScanner` (sin tests JVM). Deps: `implementation(project(":core:domain"))`, `testImplementation(libs.junit)`.
+- `:core:data`: config Room + KSP aplicada (`libs.versions.toml` con `ksp = 2.0.21-1.0.27` + plugin `com.google.devtools.ksp`); deps `room-runtime`, `room-ktx`, `ksp(room-compiler)`. `compileDebugKotlin` = BUILD SUCCESSFUL. Sin código Room aún (entidades/DAO/mappers en sesión 9B).
 - `app/src/main/AndroidManifest.xml`: permisos `READ_EXTERNAL_STORAGE` (maxSdkVersion 32) y `READ_MEDIA_AUDIO` (ADR-0006).
-- Resto de módulos (core:data, core:playback, feature:library): esqueleto Gradle sin código.
-- ADRs aprobadas: 0001-0006. ADR-0005 (Room+KSP, se aplicará en sesión 9+), ADR-0006 (MediaStore+filtro+permisos, aplicado en sesión 7).
+- `:core:playback`, `:feature:library`: esqueleto Gradle sin código.
+- ADRs aprobadas: 0001-0006 (ADR-0005 con verificación KSP+Room confirmada).
 
 ## Módulos futuros (NO crear hasta su etapa)
 

@@ -67,3 +67,33 @@ Para v0.1 minimalista:
 ## Aprobación
 
 Aprobado por delegación explícita de Eduardo (2026-12-15). Motor (Room), procesador (KSP) y estrategia de tests (JVM puros para lógica, instrumented diferidos para DAOs) aprobados en la misma sesión.
+
+---
+
+## Verificación 2026-12-15 — KSP + Room compilan en :core:data
+
+Build real en Codespace:
+
+    ./gradlew :core:data:compileDebugKotlin --no-daemon
+    BUILD SUCCESSFUL in 42s (5 actionable tasks: 5 executed)
+
+### Versiones efectivamente usadas
+
+| Componente | Valor | Confirmado |
+|---|---|---|
+| KSP | 2.0.21-1.0.27 | ✅ Maven Central 200, compila con Kotlin 2.0.21 |
+| Room | 2.6.1 | ✅ `room-runtime`, `room-ktx`, `room-compiler` vía KSP |
+| Kotlin | 2.0.21 | ✅ sin cambios |
+| AGP | 8.7.2 | ✅ sin cambios |
+| Gradle | 8.10.2 | ✅ sin cambios |
+
+### Decisiones confirmadas
+
+- **KSP `2.0.21-1.0.27`**: compatible con Kotlin 2.0.21 y Room 2.6.1. Verificado empíricamente.
+- **Plugin `com.google.devtools.ksp`** aplicado en `:core:data` con `alias(libs.plugins.ksp)`.
+- **Dependencias Room**: `implementation(libs.androidx.room.runtime)`, `implementation(libs.androidx.room.ktx)`, `ksp(libs.androidx.room.compiler)`.
+- **Sin KAPT, sin Robolectric**: consistente con la decisión original.
+
+### Próximo paso
+
+Código Room en sesión 9B: entidades (`TrackEntity`), DAO (`TrackDao`), `AuraDatabase`, mappers (`Track ↔ TrackEntity`), tests JVM puros de mappers, implementación de `LibraryRepository`. **No se avanza a código Room sin verificar que KSP + Room compilan (este ADR lo confirma).**
