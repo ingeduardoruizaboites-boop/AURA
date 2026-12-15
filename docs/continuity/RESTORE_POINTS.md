@@ -37,3 +37,14 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Pruebas:** no aplica.
 - **Contenido:** 10 archivos Gradle (settings, build raíz, gradle.properties, libs.versions.toml, 6 build.gradle.kts de módulo); 6 .gitkeep borrados.
 - **Próximo paso:** gradle wrapper + ./gradlew build en local → primer BUILD SUCCESSFUL → checkpoint de producto C-0001.
+
+## Hito B-0001 — 2026-12-15 — Primer BUILD SUCCESSFUL del esqueleto
+- **Tipo:** hito de build verificado, NO checkpoint de producto.
+- **Commit:** `2eed05b` (wrapper + manifest + gradle.properties ajustado)
+- **Comando:** `./gradlew build --no-daemon` (en Codespace, `ANDROID_HOME=/home/codespace/android-sdk`, JDK 17)
+- **Resultado:** `BUILD SUCCESSFUL in 1m 15s`, 348 actionable tasks (139 executed, 39 from cache, 170 up-to-date)
+- **Qué compila:** 6 módulos (`app`, `core:domain`, `core:data`, `core:media`, `core:playback`, `feature:library`), manifest mínimo, lint corrió.
+- **Qué NO tiene todavía:** código Kotlin, tests, app ejecutable, pantallas, dispositivo probado.
+- **Por qué NO es checkpoint de producto:** no cumple “funciona en dispositivo indicado” ni “interfaz completa” ni “pruebas pertinentes” de la definición de terminado del Prompt Maestro.
+- **Uso:** punto de retorno técnico para empezar a escribir código real de v0.1.
+- **Primer checkpoint de producto:** pendiente. Será cuando v0.1 tenga código funcional, tests, y se pruebe en dispositivo real.

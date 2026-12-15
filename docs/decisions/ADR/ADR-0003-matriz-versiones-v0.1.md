@@ -62,3 +62,42 @@ Aprobado por delegación explícita de Eduardo (2026-12-15). Las versiones concr
 ## Aprobación
 
 Aprobado por delegación explícita de Eduardo (2026-12-15). Las versiones concretas aplicadas al primer build quedan registradas en la sección "Estrategia de aplicación" punto 3.
+
+---
+
+## Verificación 2026-12-15 — primer BUILD SUCCESSFUL
+
+Build real en Codespace (`/workspaces/AURA`, commit `2eed05b`):
+
+```
+BUILD SUCCESSFUL in 1m 15s
+348 actionable tasks: 139 executed, 39 from cache, 170 up-to-date
+```
+
+### Versiones efectivamente usadas
+
+| Componente | Baseline ADR | Verificado en build | Estado |
+|---|---|---|---|
+| JDK | 17 | 17.0.21.1 (Ubuntu OpenJDK) | ✅ |
+| Gradle (wrapper) | 8.10.2 | 8.10.2 | ✅ |
+| AGP | 8.7.2 | 8.7.2 | ✅ |
+| Kotlin | 2.0.21 | 2.0.21 | ✅ |
+| Compose BOM | 2024.10.01 | 2024.10.01 | ✅ |
+| Media3 | 1.5.0 | 1.5.0 (declarada, sin uso aún) | ✅ |
+| compileSdk | 35 | 35 | ✅ |
+| targetSdk | 35 | 35 | ✅ |
+| minSdk | 26 | 26 | ✅ |
+| **Build-Tools** | (no estaba en baseline) | **34.0.0** instalado automáticamente por AGP 8.7.2 | 🆕 |
+
+### Observaciones
+
+- **Build-Tools 34.0.0** fue instalado automáticamente por AGP 8.7.2. **No es 35.0.0** como podría esperarse. Se registra aquí para futuros ajustes.
+- **Advertencias de `kotlinOptions` deprecado** en 5 `build.gradle.kts` (app + 4 android library): son *warnings*, no bloquean el build. Se refactorizarán a `compilerOptions` cuando haya código real.
+- **`org.gradle.parallel=false`** y `-Xmx1536m` (ver ADR-0004) fueron necesarios para evitar OOM en Codespace. Build exitoso con esa configuración.
+- **`--no-daemon`** usado en el build exitoso.
+- **Lint corrió** (`:app:lintReportDebug` generó reporte HTML).
+
+### Notas para futuras sesiones
+
+- Las versiones del baseline **coinciden con lo verificado**. No hay que cambiar `libs.versions.toml`.
+- Si en una sesión futura se añade código que requiera versiones específicas, la verificación debe repetirse y documentarse aquí.

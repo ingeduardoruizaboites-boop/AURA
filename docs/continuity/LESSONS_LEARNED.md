@@ -37,3 +37,11 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
 - **Causa:** glitch de renderizado del terminal del Codespace, no del contenido.
 - **Mitigación:** confiar en `wc -l` + `cat`/`tail` antes de asumir corrupción. No reconstruir un archivo sin verificarlo primero.
 - **Lección:** la verificación real es el `wc -l` + `cat` del archivo, no el echo del pegado.
+
+
+## 2026-12-15 — Gradle OOM en Codespace: reducir heap + sin paralelo + sin daemon
+- **Síntoma:** `Gradle build daemon disappeared unexpectedly` a mitad del build.
+- **Causa raíz:** memoria del Codespace insuficiente para Gradle con `-Xmx2048m` y `parallel=true`.
+- **Solución verificada (commit `2eed05b`):** `-Xmx1536m -XX:MaxMetaspaceSize=512m`, `org.gradle.parallel=false`, ejecutar con `--no-daemon`. Build exitoso en 1m 15s.
+- **Prevención:** usar esta configuración en Codespace; si persiste, bajar a `-Xmx1024m`. En máquina local con más RAM, revertir a valores mayores.
+- **Lección:** "Gradle build daemon disappeared" en contenedores casi siempre es OOM. Antes de sospechar código, revisar `dmesg` o la config de memoria del contenedor.
