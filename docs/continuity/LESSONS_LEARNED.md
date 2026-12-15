@@ -45,3 +45,10 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
 - **Solución verificada (commit `2eed05b`):** `-Xmx1536m -XX:MaxMetaspaceSize=512m`, `org.gradle.parallel=false`, ejecutar con `--no-daemon`. Build exitoso en 1m 15s.
 - **Prevención:** usar esta configuración en Codespace; si persiste, bajar a `-Xmx1024m`. En máquina local con más RAM, revertir a valores mayores.
 - **Lección:** "Gradle build daemon disappeared" en contenedores casi siempre es OOM. Antes de sospechar código, revisar `dmesg` o la config de memoria del contenedor.
+
+## 2026-12-15 — JAVA_HOME de JDK 17 se pierde entre shells en Codespace
+- **Síntoma:** `./gradlew :core:domain:test --no-daemon` falló con `What went wrong: 25.0.5.0.2` (mismo error de sesión 4).
+- **Causa raíz:** `export JAVA_HOME=...` de sesión 4 solo duró esa shell. Al abrir terminal nueva, `JAVA_HOME=/usr/local/sdkman/candidates/java/current` (Java 25). El JDK 17 seguía instalado pero no en uso.
+- **Solución verificada:** añadir `export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64` y `export PATH="$JAVA_HOME/bin:$PATH"` a `~/.bashrc`. Verificado tras `export` + `java -version` = 17.0.21.1.
+- **Prevención:** verificar `java -version` al inicio de cada sesión en Codespace antes de invocar gradlew. Si no es 17.x, `source ~/.bashrc` o re-export.
+- **Lección:** los `export` manuales en terminal NO persisten. Requisitos de entorno que deban sobrevivir sesiones van a `~/.bashrc`.

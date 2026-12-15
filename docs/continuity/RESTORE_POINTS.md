@@ -48,3 +48,13 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Por qué NO es checkpoint de producto:** no cumple “funciona en dispositivo indicado” ni “interfaz completa” ni “pruebas pertinentes” de la definición de terminado del Prompt Maestro.
 - **Uso:** punto de retorno técnico para empezar a escribir código real de v0.1.
 - **Primer checkpoint de producto:** pendiente. Será cuando v0.1 tenga código funcional, tests, y se pruebe en dispositivo real.
+
+## Hito T-0001 — 2026-12-15 — Primer test unitario verde
+- **Tipo:** hito de test verificado, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 5 — se actualiza tras push)
+- **Comando:** `./gradlew :core:domain:test --no-daemon`
+- **Resultado:** `BUILD SUCCESSFUL in 55s`, 4 actionable tasks executed.
+- **Evidencia XML:** `core/domain/build/test-results/test/TEST-com.aura.core.domain.model.TrackTest.xml`: tests=3, failures=0, errors=0, skipped=0.
+- **Qué hay:** `Track.kt` (data class con 6 campos) + `TrackTest.kt` (3 tests: equals, copy, not-equals).
+- **Qué NO hay todavía:** Playlist, RepeatMode, contratos, resto de domain; resto de módulos sin código.
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado, casos de uso completos.

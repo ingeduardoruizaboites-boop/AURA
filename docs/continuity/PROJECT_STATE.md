@@ -1,46 +1,44 @@
 # PROJECT_STATE — AURA
 
 **Última actualización:** 2026-12-15
-**Fase:** v0.1 · Esqueleto Gradle compilado (build verificado) — listo para código real
+**Fase:** v0.1 · Primer test unitario verde — arranque de código real
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: `2eed05b` (wrapper + manifest + gradle.properties)
-- Builds ejecutados: **1 exitoso** — `./gradlew build --no-daemon`, `BUILD SUCCESSFUL in 1m 15s`, 348 tasks
-- Módulos cerrados: ninguno (sin código Kotlin aún)
-- Working tree: limpio, sincronizado con `origin/main`
+- Último commit: `27f9049` (cierre sesión 4, build verificado)
+- Builds: `./gradlew build --no-daemon` → **BUILD SUCCESSFUL** (hito B-0001)
+- Tests: `./gradlew :core:domain:test --no-daemon` → **BUILD SUCCESSFUL** (hito T-0001, 3/3 verdes)
+- Módulos cerrados: ninguno (código real apenas empieza)
+- Working tree: cambios sin commitear (se cierra en sesión 5)
 
 ## Existe en el repo
-- 6 módulos con `build.gradle.kts` mínimo y `dependencies {}` vacío.
-- `settings.gradle.kts`, `build.gradle.kts` raíz, `gradle.properties` (config para Codespace, ver ADR-0004), `gradle/libs.versions.toml` (versiones verificadas en build).
-- Gradle wrapper 8.10.2: `gradlew`, `gradlew.bat`, `gradle/wrapper/`.
-- `app/src/main/AndroidManifest.xml` (mínimo, sin Activities).
-- `docs/product/MASTER_PLAN.md` — borrador consolidado v1.1.
-- `docs/decisions/ADR/` — 0001, 0002, 0003 (con verificación de build), 0004 (memoria Codespace).
-- `docs/continuity/` — completo. `docs/architecture/MODULE_MAP.md`, `docs/quality/TEST_MATRIX.md`, `docs/licenses/SOFTWARE_BOM.md`.
+- 6 módulos con `build.gradle.kts` mínimo.
+- `:core:domain` con código: `Track.kt` (data class 6 campos), `TrackTest.kt` (3 tests JUnit).
+- `core/domain/build.gradle.kts` con `testImplementation(libs.junit)`.
+- Gradle wrapper 8.10.2, manifest mínimo, gradle.properties configurado para Codespace (ADR-0004).
+- `docs/` completo: producto, ADRs (0001-0004), continuidad, calidad, licencias.
 
-## Entorno verificado (Codespace)
-- JDK 17.0.21.1 (`JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64`)
-- Android SDK en `$HOME/android-sdk`: `platforms;android-35`, `build-tools;34.0.0`, `platform-tools`
-- `local.properties`: `sdk.dir=/home/codespace/android-sdk` (ignorado por git)
-- Build-Tools usado por AGP 8.7.2: **34.0.0** (no 35.0.0)
+## Entorno (Codespace — requisitos verificados)
+- **JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64** persistido en `~/.bashrc`. Verificar con `java -version` al inicio de cada shell.
+- Android SDK en `$HOME/android-sdk`.
+- `./gradlew build --no-daemon` con config de ADR-0004.
+- Dispositivos objetivo definidos en `TEST_MATRIX.md`: Xiaomi Redmi 9S (Android 11/12), Cubot KingKong ES 5 (Android 16).
 
-## Hito conseguido
-- **Hito B-0001** (build verificado): commit `2eed05b`. Detalle en `RESTORE_POINTS.md`.
-- **NO es checkpoint de producto**: falta código, tests, app ejecutable, dispositivo probado.
+## Hitos conseguidos
+- **Hito B-0001**: build verificado (commit `2eed05b`, sesión 4)
+- **Hito T-0001**: primer test unitario verde (sesión 5)
 
 ## Bloqueos
-- Dispositivo objetivo de v0.1 no definido (no bloquea código).
-- Sin tests escritos todavía.
+- Ningún bloqueo crítico para código JVM puro.
+- Instrumented tests y prueba en dispositivo: requieren máquina local con dispositivo (ADR-0002). Pendiente.
 
-## Tarea inmediata (sesión 5)
-1. Definir dispositivo objetivo (pendiente desde sesión 1).
-2. Empezar código real por `:core:domain` (JVM puro, primero).
-3. Tests unitarios pertinentes antes de cerrar cada módulo.
-4. Tras `:core:domain`: `:core:data` (Room) y `:core:media` (MediaStore).
+## Tarea inmediata (sesión 6)
+1. Añadir `Playlist.kt` + `RepeatMode.kt` + tests.
+2. Añadir contratos `PlaybackController` + `LibraryRepository` (interfaces sin implementar).
+3. Verificar con `./gradlew :core:domain:test --no-daemon`.
 
 ## Notas
 - La memoria de conversación no sustituye la inspección del repo.
-- Regla operativa: 1 heredoc por pego; verificar con `wc -l` y `cat`.
-- En Codespace: `./gradlew build --no-daemon` con la config de ADR-0004.
+- 1 heredoc por pego; verificar `wc -l` + `cat`.
+- En Codespace: verificar `java -version` = 17.x antes de gradlew. Si no, `source ~/.bashrc`.
 - El display del terminal del Codespace glitchea; confiar en `wc -l` + `cat`, no en el echo.
