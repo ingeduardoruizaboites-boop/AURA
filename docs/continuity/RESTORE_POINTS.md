@@ -91,7 +91,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito C-0004 — 2026-12-15 — KSP + Room configurados en :core:data
 - **Tipo:** hito de configuración, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 9A — se actualiza tras push)
+- **Commit:** `b0152b2` (build(data): KSP 2.0.21-1.0.27 + Room 2.6.1 en :core:data)
 - **Qué se hizo:** KSP 2.0.21-1.0.27 añadido a `libs.versions.toml` + plugin `com.google.devtools.ksp`; `core/data/build.gradle.kts` con plugin KSP + deps `room-runtime`, `room-ktx`, `ksp(room-compiler)`.
 - **Verificación:** `./gradlew :core:data:compileDebugKotlin --no-daemon` → BUILD SUCCESSFUL in 42s (5 tasks executed). KSP procesó sin errores, Room compiló.
 - **Versiones confirmadas:** KSP 2.0.21-1.0.27 (Maven Central 200), Room 2.6.1, Kotlin 2.0.21, AGP 8.7.2.

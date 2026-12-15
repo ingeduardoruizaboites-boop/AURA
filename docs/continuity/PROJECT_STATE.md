@@ -5,12 +5,12 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit: pendiente (cierre sesión 9A)
+- Último commit: `b0152b2` (build(data): KSP + Room en :core:data; cierre sesión 9A)
 - Builds: `./gradlew build --no-daemon` → BUILD SUCCESSFUL (hito B-0001)
 - Tests: `:core:domain` 10/10 (T-0002); `:core:media` 32/32 (T-0003)
 - Compilación: `:core:data:compileDebugKotlin` → BUILD SUCCESSFUL (KSP+Room, hito C-0004)
 - Módulos cerrados: ninguno (v0.1 sin app ejecutable)
-- Working tree: cambios sin commitear (se cierra en sesión 9A)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
