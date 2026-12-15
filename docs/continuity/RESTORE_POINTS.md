@@ -79,7 +79,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito T-0003 — 2026-12-15 — 32 tests unitarios verdes en :core:media
 - **Tipo:** hito de test verificado, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 8 — se actualiza tras push)
+- **Commit:** `3e53c42` (feat(media): TrackFilter + TrackFilterTest (32 tests verdes) + MediaStoreScanner)
 - **Comando:** `./gradlew :core:media:test --no-daemon`
 - **Resultado:** `BUILD SUCCESSFUL in 47s`, 32 actionable tasks.
 - **Evidencia XML:** `core/media/build/test-results/testDebugUnitTest/TEST-com.aura.core.media.filter.TrackFilterTest.xml`: tests=32, failures=0, errors=0, skipped=0. También en `testReleaseUnitTest`.

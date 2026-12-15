@@ -5,12 +5,12 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit: pendiente (cierre sesión 8)
+- Último commit: `3e53c42` (feat(media): TrackFilter + TrackFilterTest + MediaStoreScanner; cierre sesión 8)
 - Builds: `./gradlew build --no-daemon` → BUILD SUCCESSFUL (hito B-0001)
 - Tests: `:core:domain` 10/10 verdes (T-0002); `:core:media` 32/32 verdes (T-0003)
 - Compilación: `:core:media:compileDebugKotlin` → BUILD SUCCESSFUL (MediaStoreScanner + Android APIs)
 - Módulos cerrados: ninguno (v0.1 sin app ejecutable)
-- Working tree: cambios sin commitear (se cierra en sesión 8)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
