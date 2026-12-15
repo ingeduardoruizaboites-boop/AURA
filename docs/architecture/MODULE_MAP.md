@@ -15,7 +15,11 @@ Mapa real de módulos, dependencias y contratos. Contrastado con `settings.gradl
 | :core:playback | `core/playback/` | android.library + kotlin.android | `com.aura.core.playback` | Media3, MediaSessionService, un deck, cola, controles, audio focus. | Un solo propietario de sesión; sin IA/DSP pesado. |
 | :feature:library | `feature/library/` | android.library + kotlin.android | `com.aura.feature.library` | Biblioteca, búsqueda, artistas/álbumes, favoritos, listas manuales, exclusiones. | No es fuente de verdad ni ejecuta análisis pesado. |
 
-**Estado real (sesión 3):** los 6 módulos existen con `build.gradle.kts` mínimo y `dependencies {}` vacío. Sin código Kotlin. Sin dependencias consumidas.
+**Estado real (sesión 6):** `:core:domain` tiene código real:
+- Modelos: `Track`, `Playlist`, `RepeatMode` (3 archivos + 3 tests JUnit = 10 tests verdes)
+- Contratos: `PlaybackController`, `LibraryRepository` (2 interfaces sin tests — sin lógica)
+- Deps: `testImplementation(libs.junit)` solo
+- Resto de módulos (app, core:data, core:media, core:playback, feature:library): esqueleto Gradle sin código.
 
 ## Módulos futuros (NO crear hasta su etapa)
 

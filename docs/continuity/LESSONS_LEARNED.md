@@ -52,3 +52,9 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
 - **Solución verificada:** añadir `export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64` y `export PATH="$JAVA_HOME/bin:$PATH"` a `~/.bashrc`. Verificado tras `export` + `java -version` = 17.0.21.1.
 - **Prevención:** verificar `java -version` al inicio de cada sesión en Codespace antes de invocar gradlew. Si no es 17.x, `source ~/.bashrc` o re-export.
 - **Lección:** los `export` manuales en terminal NO persisten. Requisitos de entorno que deban sobrevivir sesiones van a `~/.bashrc`.
+
+## 2026-12-15 — Kotlin compile daemon falla al arrancar en Codespace (warning)
+- **Síntoma:** `e: The daemon has terminated unexpectedly on startup attempt #1` durante `:core:domain:compileKotlin`. Build sigue con `BUILD SUCCESSFUL`.
+- **Causa probable:** OOM del Kotlin compile daemon (proceso JVM separado) en Codespace con memoria limitada. Es el mismo patrón del OOM del Gradle daemon (ADR-0004).
+- **Solución:** ninguna por ahora; el warning no bloquea. Si se vuelve frecuente, añadir `kotlin.compiler.execution.strategy=in-process` a `gradle.properties` — compila dentro del mismo daemon de Gradle, sin proceso aparte.
+- **Lección:** en Codespace con RAM limitada, cada daemon extra (Gradle, Kotlin, Kotlin compiler) suma. Los `e:` de daemons que no bloquean son a menudo OOM silenciosos.

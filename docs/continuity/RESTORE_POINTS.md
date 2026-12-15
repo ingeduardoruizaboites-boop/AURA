@@ -58,3 +58,13 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Qué hay:** `Track.kt` (data class con 6 campos) + `TrackTest.kt` (3 tests: equals, copy, not-equals).
 - **Qué NO hay todavía:** Playlist, RepeatMode, contratos, resto de domain; resto de módulos sin código.
 - **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado, casos de uso completos.
+
+## Hito T-0002 — 2026-12-15 — 10 tests unitarios verdes en :core:domain
+- **Tipo:** hito de test verificado, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 6 — se actualiza tras push)
+- **Comando:** `./gradlew :core:domain:test --no-daemon`
+- **Resultado:** `BUILD SUCCESSFUL in 30s`, 4 tasks executed.
+- **Evidencia XML:** 3 XMLs, 10 tests, 0 failures: TrackTest (3) + PlaylistTest (4) + RepeatModeTest (3).
+- **Qué hay:** 3 modelos (Track, Playlist, RepeatMode) + 2 contratos (PlaybackController, LibraryRepository) + 3 archivos de test.
+- **Qué NO hay:** implementación de contratos; resto de módulos sin código; tests instrumentados; UI.
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, implementación de repos/playback, dispositivo probado.

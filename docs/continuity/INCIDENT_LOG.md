@@ -42,3 +42,11 @@ Sin incidentes abiertos.
 - **Acción:** ADR-0004. `gradle.properties` con `-Xmx1536m -XX:MaxMetaspaceSize=512m` + `parallel=false`; build con `--no-daemon`.
 - **Resultado:** `BUILD SUCCESSFUL in 1m 15s` (348 tasks) en el intento siguiente.
 - **Prevención:** en Codespace mantener la configuración de ADR-0004. En máquina local con más RAM (ADR-0002) se puede volver a `-Xmx2048m` + `parallel=true`.
+
+## 2026-12-15 — Kotlin compile daemon termina al arrancar (warning, no bloqueante)
+- **Severidad:** baja (warning visible, build termina `BUILD SUCCESSFUL`)
+- **Estado:** mitigado (no requiere acción; monitorizar)
+- **Síntoma:** `./gradlew :core:domain:test --no-daemon` mostró `e: The daemon has terminated unexpectedly on startup attempt #1 with error code: 0. The daemon process output: 1. Kotlin compile daemon is ready`. Build terminó `BUILD SUCCESSFUL in 30s`, 10/10 tests verdes.
+- **Causa probable:** OOM del Kotlin compile daemon (proceso JVM aparte del Gradle daemon) en Codespace con memoria limitada. Tras el fallo, Gradle cae a compilación in-process o reintenta y funciona.
+- **Acción:** ninguna. Si se repite frecuentemente, evaluar `kotlin.compiler.execution.strategy=in-process` en `gradle.properties` (evita el daemon separado de Kotlin).
+- **Prevención:** monitorizar en próximas sesiones. Si aparece en cada build, aplicar mitigación.
