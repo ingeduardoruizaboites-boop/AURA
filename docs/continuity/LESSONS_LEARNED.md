@@ -20,3 +20,8 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
 - **Intentos fallidos:**
 - **Solución verificada (commit/PR):**
 - **Prevención:**
+
+## 2026-12-15 — Pegado de heredocs largos se corrompe
+- **Síntoma:** contenido pegado se corta y mezcla con texto de otro buffer; el heredoc termina antes de tiempo y el resto va al shell como basura.
+- **Mitigación:** heredocs < 15 líneas; verificar `wc -l` + `cat` antes de `git add`.
+- **Lección:** no commitear un archivo nuevo sin verificar su contenido real primero.
