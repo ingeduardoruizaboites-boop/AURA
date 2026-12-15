@@ -1,21 +1,21 @@
 # PROJECT_STATE — AURA
 
 **Última actualización:** 2026-12-15
-**Fase:** v0.1 · :core:media listo para código (ADRs 0005/0006 aprobadas, Track.path)
+**Fase:** v0.1 · :core:media con TrackFilter + MediaStoreScanner + 32 tests verdes
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit: `62e1927` (feat(media): ADR-0005, ADR-0006, Track.path; cierre sesión 7)
+- Último commit: pendiente (cierre sesión 8)
 - Builds: `./gradlew build --no-daemon` → BUILD SUCCESSFUL (hito B-0001)
-- Tests: `./gradlew :core:domain:test --no-daemon` → **10/10 verdes** (hito T-0002)
-- Compilación: `:core:media:compileDebugKotlin` → BUILD SUCCESSFUL (dep a :core:domain resuelta)
+- Tests: `:core:domain` 10/10 verdes (T-0002); `:core:media` 32/32 verdes (T-0003)
+- Compilación: `:core:media:compileDebugKotlin` → BUILD SUCCESSFUL (MediaStoreScanner + Android APIs)
 - Módulos cerrados: ninguno (v0.1 sin app ejecutable)
-- Working tree: limpio, sincronizado con `origin/main`
+- Working tree: cambios sin commitear (se cierra en sesión 8)
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
-- `:core:domain`: Track (con `path: String`), Playlist, RepeatMode, contratos. 10 tests verdes.
-- `:core:media`: `build.gradle.kts` con `implementation(project(":core:domain"))` (sin código aún).
+- `:core:domain`: Track (con path), Playlist, RepeatMode, contratos. 10 tests verdes.
+- `:core:media`: TrackFilter + TrackFilterTest (32 tests verdes) + MediaStoreScanner (sin tests JVM).
 - `app/src/main/AndroidManifest.xml`: 2 permisos (ADR-0006).
 - Gradle wrapper 8.10.2, gradle.properties para Codespace (ADR-0004).
 - `docs/`: producto, ADRs (0001-0006), continuidad, calidad, licencias.
@@ -30,22 +30,21 @@
 - **B-0001**: build verificado (commit `2eed05b`, sesión 4)
 - **T-0001**: primer test verde (3/3, commit `e44f69b`, sesión 5)
 - **T-0002**: 10 tests verdes en :core:domain (commit `43c9a0c`, sesión 6)
-- **C-0003**: config para :core:media lista (sesión 7)
+- **C-0003**: config :core:media (commit `62e1927`, sesión 7)
+- **T-0003**: 32 tests verdes en :core:media (sesión 8)
 
 ## Bloqueos
 - Ningún bloqueo crítico para código JVM puro.
 - Instrumented tests y dispositivo: requieren máquina local (ADR-0002).
-- Warning del Kotlin compile daemon: no bloquea; monitorizar (ver INCIDENT_LOG).
+- Warning Kotlin compile daemon: no bloquea, monitorizar.
 
-## Tarea inmediata (sesión 8)
-1. `:core:media`: `TrackFilter` (lógica pura de filtro según ADR-0006) + tests JUnit en JVM puro.
-2. Tests con fixtures (paths de WhatsApp, Telegram, duración < 30s, etc.) → 15+ tests esperados.
-3. Si los tests pasan: `MediaStoreScanner` (query + construcción de Track + filtro) — sin tests JVM puros (requiere Android), se verificará en dispositivo.
-4. Tras `:core:media` con código: empezar `:core:data` (Room + KSP, ADR-0005).
+## Tarea inmediata (sesión 9)
+1. `:core:data`: aplicar ADR-0005 (Room + KSP) en `build.gradle.kts` + `libs.versions.toml`.
+2. Implementar `LibraryRepository` con Room (o empezar por entidades DAO + tests JVM de mappers).
+3. Alternativa: empezar `:core:playback` (Media3) si prefieres avanzar en la ruta de reproducción.
 
 ## Notas
 - La memoria de conversación no sustituye la inspección del repo.
 - 1 heredoc por pego; verificar `wc -l` + `cat`.
 - En Codespace: `./gradlew build --no-daemon` con config ADR-0004.
 - El display del terminal glitchea; confiar en `wc -l` + `cat`.
-- Warning Kotlin compile daemon (e: daemon terminated): no bloquea, monitorizar.

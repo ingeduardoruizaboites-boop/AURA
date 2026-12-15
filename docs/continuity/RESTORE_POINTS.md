@@ -76,3 +76,14 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Verificación:** `./gradlew :core:domain:test --no-daemon` → BUILD SUCCESSFUL (10/10 verdes con Track.path); `./gradlew :core:media:compileDebugKotlin --no-daemon` → BUILD SUCCESSFUL (dep resuelve).
 - **Qué NO hay:** código de `:core:media` aún; sin Room aplicado; sin app ejecutable.
 - **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado, casos de uso completos.
+
+## Hito T-0003 — 2026-12-15 — 32 tests unitarios verdes en :core:media
+- **Tipo:** hito de test verificado, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 8 — se actualiza tras push)
+- **Comando:** `./gradlew :core:media:test --no-daemon`
+- **Resultado:** `BUILD SUCCESSFUL in 47s`, 32 actionable tasks.
+- **Evidencia XML:** `core/media/build/test-results/testDebugUnitTest/TEST-com.aura.core.media.filter.TrackFilterTest.xml`: tests=32, failures=0, errors=0, skipped=0. También en `testReleaseUnitTest`.
+- **Qué hay:** `TrackFilter` (object con `shouldExclude(path, durationMs)`) + `TrackFilterTest` (32 tests JVM); `MediaStoreScanner` (query + filtro + construye `Track`, sin tests JVM — verificación en dispositivo).
+- **Total proyecto:** 42 tests verdes (10 domain + 32 media).
+- **Qué NO hay:** tests de `MediaStoreScanner` (requiere Android APIs — verificación en dispositivo); implementación de `LibraryRepository` con Room; `:core:playback`; UI; app ejecutable.
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado, casos de uso completos.

@@ -46,5 +46,6 @@ Estados: Pendiente · Ejecutada-OK · Ejecutada-FALLO · No aplica.
 | Módulo | Tests | Última ejecución | Resultado |
 |---|---|---|---|
 | :core:domain | TrackTest (3) + PlaylistTest (4) + RepeatModeTest (3) | 2026-12-15 | 10/10 OK (XML en build/test-results) |
+| :core:media | TrackFilterTest (32) | 2026-12-15 | 32/32 OK (XML en testDebugUnitTest + testReleaseUnitTest) |
 
 **Última actualización:** sesión 5, 2026-12-15.
