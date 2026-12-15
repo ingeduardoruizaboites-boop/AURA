@@ -44,3 +44,21 @@ v0.1 (AURA Player) necesita una matriz de versiones estable y documentada. El pr
 ## Aprobación
 
 Aprobado por delegación explícita de Eduardo (2026-12-15). Las versiones concretas aplicadas al primer build quedan registradas en la sección "Estrategia de aplicación" punto 3.
+
+4. Cualquier cambio posterior de versión requiere ADR-0004 o actualización justificada de esta ADR.
+5. No se cambian versiones "para probar suerte".
+
+## Alternativas consideradas
+
+1. Version catalog dinámico (latest.release): rechazado — rompe reproducibilidad.
+2. Versiones fijadas a mano sin verificación: rechazado — riesgo de incompatibilidad.
+3. Baseline conservador + verificación al build (elegido): reproducible y seguro.
+
+## Consecuencias
+
+- `libs.versions.toml` será la fuente de verdad de versiones.
+- La primera tarea de Gradle incluirá verificación de versiones y actualización de esta ADR con las versiones concretas.
+
+## Aprobación
+
+Aprobado por delegación explícita de Eduardo (2026-12-15). Las versiones concretas aplicadas al primer build quedan registradas en la sección "Estrategia de aplicación" punto 3.
