@@ -25,3 +25,8 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
 - **Síntoma:** contenido pegado se corta y mezcla con texto de otro buffer; el heredoc termina antes de tiempo y el resto va al shell como basura.
 - **Mitigación:** heredocs < 15 líneas; verificar `wc -l` + `cat` antes de `git add`.
 - **Lección:** no commitear un archivo nuevo sin verificar su contenido real primero.
+
+## 2026-12-15 — Heredocs múltiples en un solo pegado se corrompen (3ra vez)
+- **Síntoma:** dos o más heredocs pegados juntos en terminal; el segundo o tercero se corta a mitad y el resto del pegado se mezcla con basura que llega al shell.
+- **Mitigación:** un heredoc por bloque pegado; esperar prompt `$`; verificar `wc -l` tras cada uno; no agrupar.
+- **Lección:** agrupar comandos con heredocs en un solo pegado es la causa raíz. No es "longitud" — es cantidad de heredocs por pegado.
