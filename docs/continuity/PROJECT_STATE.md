@@ -5,11 +5,11 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit: `27f9049` (cierre sesión 4, build verificado)
+- Último commit: `e44f69b` (feat(domain): Track + tests unitarios; cierre sesión 5)
 - Builds: `./gradlew build --no-daemon` → **BUILD SUCCESSFUL** (hito B-0001)
 - Tests: `./gradlew :core:domain:test --no-daemon` → **BUILD SUCCESSFUL** (hito T-0001, 3/3 verdes)
 - Módulos cerrados: ninguno (código real apenas empieza)
-- Working tree: cambios sin commitear (se cierra en sesión 5)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts` mínimo.
