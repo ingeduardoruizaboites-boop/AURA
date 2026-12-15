@@ -1,7 +1,7 @@
 # ADR-0001 — Estructura modular inicial de v0.1
 
 - **Fecha:** 2026-12-15
-- **Estado:** Propuesto — aprobación pendiente de Eduardo
+- **Estado:** Aprobado por Eduardo (delegación 2026-12-15)
 - **Decisores:** Eduardo (producto), R2 (Arquitecto Principal)
 
 ## Contexto

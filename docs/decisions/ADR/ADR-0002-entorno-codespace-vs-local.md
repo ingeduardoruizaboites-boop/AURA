@@ -1,7 +1,7 @@
 # ADR-0002 — Entorno: Codespace para edición/versionado, compilación y pruebas en local
 
 - **Fecha:** 2026-12-15
-- **Estado:** Propuesto — aprobación pendiente de Eduardo
+- **Estado:** Aprobado por Eduardo (delegación 2026-12-15)
 - **Decisores:** Eduardo (producto), R15 (DevOps), R17 (Infraestructura)
 
 ## Contexto
