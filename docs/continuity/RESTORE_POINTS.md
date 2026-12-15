@@ -28,3 +28,12 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Build:** no aplica (sin Gradle).
 - **Pruebas:** no aplica.
 - **Uso:** punto de retorno para deshacer cambios posteriores de configuración.
+
+
+## Sesión 3 — Esqueleto Gradle v0.1
+- **Commit:** `bd8dfba`
+- **Tipo:** hito de configuración C-0002 (NO checkpoint de producto).
+- **Build:** no ejecutado aún (requiere máquina local).
+- **Pruebas:** no aplica.
+- **Contenido:** 10 archivos Gradle (settings, build raíz, gradle.properties, libs.versions.toml, 6 build.gradle.kts de módulo); 6 .gitkeep borrados.
+- **Próximo paso:** gradle wrapper + ./gradlew build en local → primer BUILD SUCCESSFUL → checkpoint de producto C-0001.

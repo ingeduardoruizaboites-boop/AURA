@@ -30,3 +30,10 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
 - **Síntoma:** dos o más heredocs pegados juntos en terminal; el segundo o tercero se corta a mitad y el resto del pegado se mezcla con basura que llega al shell.
 - **Mitigación:** un heredoc por bloque pegado; esperar prompt `$`; verificar `wc -l` tras cada uno; no agrupar.
 - **Lección:** agrupar comandos con heredocs en un solo pegado es la causa raíz. No es "longitud" — es cantidad de heredocs por pegado.
+
+
+## 2026-12-15 — Display del terminal glitchea sin corromper archivos
+- **Síntoma:** el echo del pegado muestra texto mezclado/basura en la terminal, pero los archivos escritos por Python están íntegros.
+- **Causa:** glitch de renderizado del terminal del Codespace, no del contenido.
+- **Mitigación:** confiar en `wc -l` + `cat`/`tail` antes de asumir corrupción. No reconstruir un archivo sin verificarlo primero.
+- **Lección:** la verificación real es el `wc -l` + `cat` del archivo, no el echo del pegado.
