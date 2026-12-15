@@ -68,3 +68,11 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Qué hay:** 3 modelos (Track, Playlist, RepeatMode) + 2 contratos (PlaybackController, LibraryRepository) + 3 archivos de test.
 - **Qué NO hay:** implementación de contratos; resto de módulos sin código; tests instrumentados; UI.
 - **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, implementación de repos/playback, dispositivo probado.
+
+## Hito C-0003 — 2026-12-15 — Configuración para :core:media lista
+- **Tipo:** hito de configuración, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 7 — se actualiza tras push)
+- **Qué se hizo:** ADR-0005 (Room+KSP futuro), ADR-0006 (MediaStore+filtro+permisos), manifest con 2 permisos, `Track.path: String` añadido, `:core:media` con dep a `:core:domain`.
+- **Verificación:** `./gradlew :core:domain:test --no-daemon` → BUILD SUCCESSFUL (10/10 verdes con Track.path); `./gradlew :core:media:compileDebugKotlin --no-daemon` → BUILD SUCCESSFUL (dep resuelve).
+- **Qué NO hay:** código de `:core:media` aún; sin Room aplicado; sin app ejecutable.
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado, casos de uso completos.

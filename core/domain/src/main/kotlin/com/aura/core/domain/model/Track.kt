@@ -7,4 +7,5 @@ data class Track(
     val album: String,
     val durationMs: Long,
     val uri: String,
+    val path: String,
 )

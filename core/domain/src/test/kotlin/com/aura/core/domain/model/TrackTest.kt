@@ -13,6 +13,7 @@ class TrackTest {
         album = "Album",
         durationMs = 210_000L,
         uri = "content://media/external/audio/media/1",
+        path = "/storage/emulated/0/Music/sample.mp3",
     )
 
     @Test
