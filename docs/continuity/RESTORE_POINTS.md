@@ -71,7 +71,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito C-0003 — 2026-12-15 — Configuración para :core:media lista
 - **Tipo:** hito de configuración, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 7 — se actualiza tras push)
+- **Commit:** `62e1927` (feat(media): ADR-0005 Room+KSP, ADR-0006 MediaStore+filtro+permisos, Track.path, :core:media dep a domain)
 - **Qué se hizo:** ADR-0005 (Room+KSP futuro), ADR-0006 (MediaStore+filtro+permisos), manifest con 2 permisos, `Track.path: String` añadido, `:core:media` con dep a `:core:domain`.
 - **Verificación:** `./gradlew :core:domain:test --no-daemon` → BUILD SUCCESSFUL (10/10 verdes con Track.path); `./gradlew :core:media:compileDebugKotlin --no-daemon` → BUILD SUCCESSFUL (dep resuelve).
 - **Qué NO hay:** código de `:core:media` aún; sin Room aplicado; sin app ejecutable.
