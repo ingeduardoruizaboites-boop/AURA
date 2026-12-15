@@ -61,7 +61,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito T-0002 — 2026-12-15 — 10 tests unitarios verdes en :core:domain
 - **Tipo:** hito de test verificado, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 6 — se actualiza tras push)
+- **Commit:** `43c9a0c` (feat(domain): Playlist, RepeatMode, contratos PlaybackController y LibraryRepository — 10 tests verdes)
 - **Comando:** `./gradlew :core:domain:test --no-daemon`
 - **Resultado:** `BUILD SUCCESSFUL in 30s`, 4 tasks executed.
 - **Evidencia XML:** 3 XMLs, 10 tests, 0 failures: TrackTest (3) + PlaylistTest (4) + RepeatModeTest (3).

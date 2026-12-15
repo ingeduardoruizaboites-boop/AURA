@@ -5,11 +5,11 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit: pendiente (cierre sesión 6)
+- Último commit: `43c9a0c` (feat(domain): Playlist, RepeatMode, contratos; cierre sesión 6)
 - Builds: `./gradlew build --no-daemon` → BUILD SUCCESSFUL (hito B-0001)
 - Tests: `./gradlew :core:domain:test --no-daemon` → **10/10 verdes** (hito T-0002)
 - Módulos cerrados: ninguno (v0.1 sin app ejecutable todavía)
-- Working tree: cambios sin commitear (se cierra en sesión 6)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts` mínimo.
