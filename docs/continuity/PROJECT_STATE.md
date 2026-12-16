@@ -5,12 +5,12 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: pendiente (cierre sesión 9B2)
+- Último commit funcional: `491b435` (docs coherencia 9B2); código 9B2 en `72aad23`
 - Builds: `./gradlew build --no-daemon` → BUILD SUCCESSFUL (B-0001)
 - Tests: `:core:domain` 10/10 (T-0002); `:core:media` 32/32 (T-0003); `:core:data` 12/12 (T-0004)
 - Compilación: `:core:data:compileDebugKotlin` → BUILD SUCCESSFUL (Room + mappers + impl)
 - Módulos cerrados: ninguno (v0.1 sin app ejecutable)
-- Working tree: cambios sin commitear (se cierra en 9B2)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
