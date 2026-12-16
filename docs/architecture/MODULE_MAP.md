@@ -15,11 +15,11 @@ Mapa real de módulos, dependencias y contratos. Contrastado con `settings.gradl
 | :core:playback | `core/playback/` | android.library + kotlin.android | `com.aura.core.playback` | Media3, MediaSessionService, un deck, cola, controles, audio focus. | Un solo propietario de sesión; sin IA/DSP pesado. |
 | :feature:library | `feature/library/` | android.library + kotlin.android | `com.aura.feature.library` | Biblioteca, búsqueda, artistas/álbumes, favoritos, listas manuales, exclusiones. | No es fuente de verdad ni ejecuta análisis pesado. |
 
-**Estado real (sesión 9A):**
+**Estado real (sesión 9B1):**
 - `:core:domain`: `Track` (con `path: String`), `Playlist`, `RepeatMode`; `PlaybackController`, `LibraryRepository` (interfaces). 10 tests JUnit verdes. Deps: `testImplementation(libs.junit)`.
 - `:core:media`: `TrackFilter` + `TrackFilterTest` (32 tests); `MediaStoreScanner` (sin tests JVM). Deps: `implementation(project(":core:domain"))`, `testImplementation(libs.junit)`.
-- `:core:data`: config Room + KSP aplicada (`libs.versions.toml` con `ksp = 2.0.21-1.0.27` + plugin `com.google.devtools.ksp`); deps `room-runtime`, `room-ktx`, `ksp(room-compiler)`. `compileDebugKotlin` = BUILD SUCCESSFUL. Sin código Room aún (entidades/DAO/mappers en sesión 9B).
-- `app/src/main/AndroidManifest.xml`: permisos `READ_EXTERNAL_STORAGE` (maxSdkVersion 32) y `READ_MEDIA_AUDIO` (ADR-0006).
+- `:core:data`: Room code real — `TrackEntity` (@Entity tableName="tracks", @PrimaryKey sin autoGenerate, 7 campos), `TrackDao` (5 queries suspend con LIKE para search), `AuraDatabase` (singleton @Database v1). KSP generó `AuraDatabase_Impl.java` y `TrackDao_Impl.java` en build/generated/ksp/. Deps: Room 2.6.1 + kotlinx-coroutines-android + JUnit (test). Sin mappers ni LibraryRepositoryImpl aún (sesión 9B2).
+- `app/src/main/AndroidManifest.xml`: permisos `READ_EXTERNAL_STORAGE` (maxSdkVersion 32) y `READ_MEDIA_AUDIO` (ADR-0006). Sin código Kotlin en `app/` (limpieza de MallaLocate en commit `77ac1ce`).
 - `:core:playback`, `:feature:library`: esqueleto Gradle sin código.
 - ADRs aprobadas: 0001-0006 (ADR-0005 con verificación KSP+Room confirmada).
 

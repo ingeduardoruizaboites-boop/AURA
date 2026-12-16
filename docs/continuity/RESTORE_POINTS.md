@@ -97,3 +97,13 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Versiones confirmadas:** KSP 2.0.21-1.0.27 (Maven Central 200), Room 2.6.1, Kotlin 2.0.21, AGP 8.7.2.
 - **Qué NO hay:** entidades Room, DAO, mappers, LibraryRepository impl; tests de `:core:data`.
 - **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado.
+
+
+## Hito C-0005 — 2026-12-16 — Room genera código real en :core:data (KSP + entidades + DAO + Database)
+- **Tipo:** hito de configuración, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 9B1 — se actualiza tras push)
+- **Qué se hizo:** TrackEntity (@Entity tableName="tracks", @PrimaryKey sin autoGenerate, 7 campos), TrackDao (@Dao con 5 queries suspend), AuraDatabase (@Database v1 singleton). KSP procesó anotaciones y generó `AuraDatabase_Impl.java` y `TrackDao_Impl.java` en `core/data/build/generated/ksp/debug/java/`.
+- **Verificación:** `./gradlew :core:data:compileDebugKotlin --no-daemon` = BUILD SUCCESSFUL in 53s. KSP generated confirmados en filesystem.
+- **Incidente en la sesión:** código de otra app (MallaLocate) contaminó commit `acbcf0b` (mezclado con el trabajo 9B1); limpiado en commit `77ac1ce` (rm -rf app/src/main/java/com/mallalocate). Ver INCIDENT_LOG.
+- **Qué NO hay:** mappers (`TrackMapper`), `TrackMapperTest`, `LibraryRepositoryImpl` (sesión 9B2).
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado.

@@ -50,3 +50,15 @@ Sin incidentes abiertos.
 - **Causa probable:** OOM del Kotlin compile daemon (proceso JVM aparte del Gradle daemon) en Codespace con memoria limitada. Tras el fallo, Gradle cae a compilación in-process o reintenta y funciona.
 - **Acción:** ninguna. Si se repite frecuentemente, evaluar `kotlin.compiler.execution.strategy=in-process` en `gradle.properties` (evita el daemon separado de Kotlin).
 - **Prevención:** monitorizar en próximas sesiones. Si aparece en cada build, aplicar mitigación.
+
+
+## 2026-12-16 — Contaminación con código de otra app (MallaLocate) en commit acbcf0b
+- **Severidad:** media (build :app falló; 9B1 de AURA quedó intacto)
+- **Estado:** mitigado
+- **Síntoma:** `./gradlew :app:compileDebugKotlin` falló con cientos de `Unresolved reference` en `MainActivity.kt` (androidx.activity, androidx.compose.*, androidx.navigation, colores custom `NightBlue`/`ElectricCyan`/`SecureGreen`). `app/build.gradle.kts` tiene `dependencies {}` vacío.
+- **Causa raíz:** pegado accidental en terminal de un script (Python) de otra app llamada MallaLocate (package `com.mallalocate.app`) mezclado con la sesión 9B1 de AURA. El script incluía el `git add` + `git commit` + `git push` de la otra app, que commiteó todo junto en `acbcf0b`.
+- **Archivos contaminantes:** `app/src/main/java/com/mallalocate/app/MainActivity.kt`, `app/src/main/java/com/mallalocate/app/data/Prefs.kt`. Manifest y `app/build.gradle.kts` intactos (git diff vs `716e5e0` vacío).
+- **Trabajo legítimo de AURA en acbcf0b:** `core/data/build.gradle.kts` (+2 coroutines+junit), `TrackEntity.kt`, `TrackDao.kt`, `AuraDatabase.kt`. Confirmado con `git show --name-status acbcf0b`.
+- **Acción:** `rm -rf app/src/main/java/com/mallalocate` + `git add -A` + commit `77ac1ce` (fix: remove com.mallalocate.app package) + push.
+- **Lección de historia:** el commit message de `acbcf0b` ("feat(ux): memoria de rol, auto-scanning y diseno premium") es de MallaLocate, no de AURA. No se reescribe historia (force push prohibido). El commit `77ac1ce` documenta el fix.
+- **Prevención:** nunca pegar scripts multi-línea de otra app en esta terminal; verificar `git status` antes de cada `git commit`; correr `./gradlew build` tras pegar código nuevo para detectar contaminación temprano.

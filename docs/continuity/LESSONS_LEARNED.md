@@ -58,3 +58,12 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
 - **Causa probable:** OOM del Kotlin compile daemon (proceso JVM separado) en Codespace con memoria limitada. Es el mismo patrón del OOM del Gradle daemon (ADR-0004).
 - **Solución:** ninguna por ahora; el warning no bloquea. Si se vuelve frecuente, añadir `kotlin.compiler.execution.strategy=in-process` a `gradle.properties` — compila dentro del mismo daemon de Gradle, sin proceso aparte.
 - **Lección:** en Codespace con RAM limitada, cada daemon extra (Gradle, Kotlin, Kotlin compiler) suma. Los `e:` de daemons que no bloquean son a menudo OOM silenciosos.
+
+
+## 2026-12-16 — Pegado accidental de código de otra app (MallaLocate)
+- **Síntoma:** build :app falla con `Unresolved reference` masivos en `MainActivity.kt` de package `com.mallalocate.app`.
+- **Causa:** pegado en terminal de un script Python de otra app (MallaLocate) mezclado con sesión 9B1 de AURA. El script incluía `git add` + `git commit` + `git push` de la otra app, que commiteó todo junto en `acbcf0b`.
+- **Solución verificada (commit `77ac1ce`):** `rm -rf app/src/main/java/com/mallalocate` + `git add -A` + commit + push. `:app:compileDebugKotlin` = BUILD SUCCESSFUL tras el fix.
+- **Qué se preservó:** trabajo 9B1 de AURA (TrackEntity, TrackDao, AuraDatabase, core/data/build.gradle.kts +2) sigue en repo. Manifest y app/build.gradle.kts intactos.
+- **Lección:** nunca pegar scripts multi-línea de otra app en esta terminal; verificar `git status` antes de commitear; `acbcf0b` tiene commit message de MallaLocate (no se reescribe historia); `77ac1ce` documenta el fix.
+- **Prevención estructural:** antes de pegar cualquier bloque nuevo, confirmar que el package/namespace es AURA (`com.aura.core.*`, `com.aura.app`). Verificar con `grep -r "mallalocate\|malla_locate" core/ app/ src/ 2>&1` antes de cada `git add`.
