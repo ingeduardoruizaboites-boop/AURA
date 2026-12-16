@@ -110,7 +110,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito T-0004 — 2026-12-16 — 12 tests unitarios verdes en :core:data
 - **Tipo:** hito de test verificado, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 9B2 — se actualiza tras push)
+- **Commit:** `72aad23` (feat(data): :core:data completo — TrackMapper + LibraryRepositoryImpl + TrackDao ampliado + fix dep domain; 12 tests verdes)
 - **Comando:** `./gradlew :core:data:test --no-daemon`
 - **Resultado:** `BUILD SUCCESSFUL in 35s`, 38 actionable tasks.
 - **Evidencia XML:** `core/data/build/test-results/testDebugUnitTest/TEST-com.aura.core.data.mapper.TrackMapperTest.xml`: tests=12, failures=0, errors=0, skipped=0. También en testReleaseUnitTest.
@@ -121,7 +121,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito C-0006 — 2026-12-16 — :core:data completo (Room + mappers + LibraryRepositoryImpl)
 - **Tipo:** hito de configuración + código, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 9B2 — se actualiza tras push)
+- **Commit:** `72aad23` (feat(data): :core:data completo — TrackMapper + LibraryRepositoryImpl + TrackDao ampliado + fix dep domain; 12 tests verdes)
 - **Qué se hizo:** `LibraryRepositoryImpl` (5 métodos suspend con withContext Dispatchers.IO), `TrackMapper` (extensiones toDomain/toEntity), `TrackMapperTest` (12 tests JVM), `TrackDao` ampliado con getByAlbum + getByArtist, fix de dependencia `:core:data` → `:core:domain`.
 - **Verificación:** `:core:data:compileDebugKotlin` = BUILD SUCCESSFUL in 30s; `:core:data:test` = BUILD SUCCESSFUL in 35s (12/12 tests).
 - **Qué NO hay:** `:core:playback`, `:feature:library`, `:app` con Activity; integración scan→save (MediaStoreScanner → LibraryRepositoryImpl); app ejecutable.
