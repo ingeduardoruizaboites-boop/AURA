@@ -5,12 +5,12 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: `77ac1ce` (fix MallaLocate); trabajo 9B1 en `acbcf0b`
+- Último commit funcional: `2bad4d8` (docs cierre 9B1); código 9B1 en `acbcf0b`; fix MallaLocate en `77ac1ce`
 - Builds: `./gradlew build --no-daemon` → BUILD SUCCESSFUL (B-0001)
 - Tests: `:core:domain` 10/10 (T-0002); `:core:media` 32/32 (T-0003); `:core:data` sin tests aún
 - Compilación: `:core:data:compileDebugKotlin` → BUILD SUCCESSFUL (KSP+Room con entidades/DAO/Database reales, C-0005)
 - Módulos cerrados: ninguno (v0.1 sin app ejecutable)
-- Working tree: docs sin commitear (se cierra en 9B1)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
