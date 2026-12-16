@@ -18,6 +18,12 @@ interface TrackDao {
     @Query("SELECT * FROM tracks WHERE title LIKE '%' || :query || '%' OR artist LIKE '%' || :query || '%' OR album LIKE '%' || :query || '%' ORDER BY title ASC")
     suspend fun search(query: String): List<TrackEntity>
 
+    @Query("SELECT * FROM tracks WHERE album = :album ORDER BY title ASC")
+    suspend fun getByAlbum(album: String): List<TrackEntity>
+
+    @Query("SELECT * FROM tracks WHERE artist = :artist ORDER BY title ASC")
+    suspend fun getByArtist(artist: String): List<TrackEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(tracks: List<TrackEntity>)
 

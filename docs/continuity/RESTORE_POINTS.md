@@ -107,3 +107,22 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Incidente en la sesión:** código de otra app (MallaLocate) contaminó commit `acbcf0b` (mezclado con el trabajo 9B1); limpiado en commit `77ac1ce` (rm -rf app/src/main/java/com/mallalocate). Ver INCIDENT_LOG.
 - **Qué NO hay:** mappers (`TrackMapper`), `TrackMapperTest`, `LibraryRepositoryImpl` (sesión 9B2).
 - **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado.
+
+## Hito T-0004 — 2026-12-16 — 12 tests unitarios verdes en :core:data
+- **Tipo:** hito de test verificado, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 9B2 — se actualiza tras push)
+- **Comando:** `./gradlew :core:data:test --no-daemon`
+- **Resultado:** `BUILD SUCCESSFUL in 35s`, 38 actionable tasks.
+- **Evidencia XML:** `core/data/build/test-results/testDebugUnitTest/TEST-com.aura.core.data.mapper.TrackMapperTest.xml`: tests=12, failures=0, errors=0, skipped=0. También en testReleaseUnitTest.
+- **Total proyecto:** 54 tests verdes (10 domain + 32 media + 12 data).
+- **Qué hay:** `TrackMapper` (extensiones toDomain/toEntity) + `TrackMapperTest` (12 tests JVM); `TrackDao` con 7 queries (getAll, getById, search, getByAlbum, getByArtist, insertAll, deleteAll); `LibraryRepositoryImpl` con 5 métodos suspend + withContext Dispatchers.IO.
+- **Qué NO hay:** tests de `LibraryRepositoryImpl` (glue trivial); tests de Room DAO (requiere instrumented); `:core:playback`; UI; app ejecutable.
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado, casos de uso completos.
+
+## Hito C-0006 — 2026-12-16 — :core:data completo (Room + mappers + LibraryRepositoryImpl)
+- **Tipo:** hito de configuración + código, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 9B2 — se actualiza tras push)
+- **Qué se hizo:** `LibraryRepositoryImpl` (5 métodos suspend con withContext Dispatchers.IO), `TrackMapper` (extensiones toDomain/toEntity), `TrackMapperTest` (12 tests JVM), `TrackDao` ampliado con getByAlbum + getByArtist, fix de dependencia `:core:data` → `:core:domain`.
+- **Verificación:** `:core:data:compileDebugKotlin` = BUILD SUCCESSFUL in 30s; `:core:data:test` = BUILD SUCCESSFUL in 35s (12/12 tests).
+- **Qué NO hay:** `:core:playback`, `:feature:library`, `:app` con Activity; integración scan→save (MediaStoreScanner → LibraryRepositoryImpl); app ejecutable.
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado, casos de uso completos.

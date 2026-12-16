@@ -67,3 +67,17 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
 - **Qué se preservó:** trabajo 9B1 de AURA (TrackEntity, TrackDao, AuraDatabase, core/data/build.gradle.kts +2) sigue en repo. Manifest y app/build.gradle.kts intactos.
 - **Lección:** nunca pegar scripts multi-línea de otra app en esta terminal; verificar `git status` antes de commitear; `acbcf0b` tiene commit message de MallaLocate (no se reescribe historia); `77ac1ce` documenta el fix.
 - **Prevención estructural:** antes de pegar cualquier bloque nuevo, confirmar que el package/namespace es AURA (`com.aura.core.*`, `com.aura.app`). Verificar con `grep -r "mallalocate\|malla_locate" core/ app/ src/ 2>&1` antes de cada `git add`.
+
+
+## 2026-12-16 — Gap de dependencia :core:data -> :core:domain
+- **Síntoma:** `./gradlew :core:data:test --no-daemon` falló con `Unresolved reference 'domain'` y `Unresolved reference 'Track'` en `TrackMapper.kt`. :core:data llevaba 2 sesiones (9A, 9B1) compilando sin problemas.
+- **Causa raíz:** `:core:data/build.gradle.kts` nunca declaró `implementation(project(":core:domain"))`. TrackEntity/TrackDao/AuraDatabase solo usan primitivos (Long, String) → compilaban sin domain. `TrackMapper` fue el primer archivo que importa `Track` del dominio → expuso el gap.
+- **Solución verificada (commit en 9B2):** añadir `implementation(project(":core:domain"))` como primera dep en `core/data/build.gradle.kts`. `:core:data:test` → BUILD SUCCESSFUL (12/12 tests).
+- **Prevención:** al crear un módulo nuevo, listar todos los módulos de los que depende (aunque aún no los use) vs. solo los que usa hoy. En este caso, `:core:data` sabía que iba a implementar `LibraryRepository` (de `:core:domain`) desde el inicio, pero la dep se olvidó.
+
+## 2026-12-16 — Pego duplicado accidental: bash errors son ruido, archivo OK
+- **Síntoma:** un pego doble del mismo bloque Python produjo errores de bash (`import: command not found`, `syntax error near unexpected token`).
+- **Causa:** el segundo pego se hizo sin el `python3 << 'LIBREPO'` inicial → bash interpretó las líneas Python como comandos.
+- **Verificación:** `wc -l` + `cat` del archivo creado por el primer pego → archivo íntegro (28 líneas, contenido esperado). El `OK` del primer pego confirmaba creación exitosa.
+- **Lección:** si el primer pego imprimió `OK`, el archivo existe. Los errores de bash de pegos duplicados son ruido. Siempre verificar con `wc -l` + `cat` después de un pego doble antes de asumir corrupción.
+- **Prevención:** no pegar el mismo bloque dos veces. Si el primer pego no imprimió `OK`, esperar el prompt `$` y reintentar UNA vez, no dos.
