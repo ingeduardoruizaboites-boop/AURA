@@ -126,3 +126,22 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Verificación:** `:core:data:compileDebugKotlin` = BUILD SUCCESSFUL in 30s; `:core:data:test` = BUILD SUCCESSFUL in 35s (12/12 tests).
 - **Qué NO hay:** `:core:playback`, `:feature:library`, `:app` con Activity; integración scan→save (MediaStoreScanner → LibraryRepositoryImpl); app ejecutable.
 - **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado, casos de uso completos.
+
+## Hito T-0005 — 2026-12-18 — 33 tests unitarios verdes en :core:data
+- **Tipo:** hito de test verificado, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 10 — se actualiza tras push)
+- **Comando:** `./gradlew :core:data:test --no-daemon`
+- **Resultado:** `BUILD SUCCESSFUL in 1m 29s`, 38 actionable tasks.
+- **Evidencia XML:** `TEST-com.aura.core.data.repository.LibraryRepositoryImplTest.xml`: tests=21, failures=0, errors=0. `TEST-com.aura.core.data.mapper.TrackMapperTest.xml`: tests=12.
+- **Total proyecto:** 75 tests verdes (10 domain + 32 media + 33 data).
+- **Qué hay:** `LibraryRepositoryImplTest` (21 tests JVM con `FakeTrackDao`), `TrackMapperTest` (12 tests). `LibraryRepository` (domain) con 7 métodos: getAllTracks, getTrackById, searchTracks, getTracksByAlbum, getTracksByArtist, saveTracks, clearAll. `LibraryRepositoryImpl` implementando los 7.
+- **Qué NO hay:** tests de Room DAO real (requiere instrumented); `:core:playback`; UI; app ejecutable.
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado, casos de uso completos.
+
+## Hito C-0007 — 2026-12-18 — Integración scan→save→load (ADR-0007)
+- **Tipo:** hito de configuración + código, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 10 — se actualiza tras push)
+- **Qué se hizo:** ADR-0007 aprobada (B1: 2 métodos en `LibraryRepository`). `LibraryRepository.kt` +2 métodos (saveTracks, clearAll). `LibraryRepositoryImpl.kt` +2 métodos con withContext IO + import toEntity. `FakeTrackDao.kt` in-memory replicando semántica Room (REPLACE, sort, search case-insensitive). `LibraryRepositoryImplTest.kt` 21 tests JVM.
+- **Verificación:** `:core:data:compileDebugKotlin` = BUILD SUCCESSFUL; `:core:data:test` = BUILD SUCCESSFUL in 1m 29s (33/33 tests: 12 mapper + 21 repo impl).
+- **Qué NO hay:** `:core:playback` (Media3), `:feature:library` (UI), `:app` con Activity. La orquestación del flujo scan→save→load (llamar scanner.scan() + repo.saveTracks + repo.getAllTracks) se hará en `:feature:library` o `:app` en sesiones 11-12.
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado.

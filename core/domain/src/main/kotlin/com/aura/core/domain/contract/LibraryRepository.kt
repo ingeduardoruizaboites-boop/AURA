@@ -13,4 +13,8 @@ interface LibraryRepository {
     suspend fun getTracksByAlbum(album: String): List<Track>
 
     suspend fun getTracksByArtist(artist: String): List<Track>
+
+    suspend fun saveTracks(tracks: List<Track>)
+
+    suspend fun clearAll()
 }
