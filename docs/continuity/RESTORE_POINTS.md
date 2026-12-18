@@ -129,7 +129,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito T-0005 — 2026-12-18 — 33 tests unitarios verdes en :core:data
 - **Tipo:** hito de test verificado, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 10 — se actualiza tras push)
+- **Commit:** `d7874b8` (feat(data): integración scan→save→load — ADR-0007, saveTracks/clearAll, FakeTrackDao, 21 tests repo; total 75 tests verdes)
 - **Comando:** `./gradlew :core:data:test --no-daemon`
 - **Resultado:** `BUILD SUCCESSFUL in 1m 29s`, 38 actionable tasks.
 - **Evidencia XML:** `TEST-com.aura.core.data.repository.LibraryRepositoryImplTest.xml`: tests=21, failures=0, errors=0. `TEST-com.aura.core.data.mapper.TrackMapperTest.xml`: tests=12.
@@ -140,7 +140,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito C-0007 — 2026-12-18 — Integración scan→save→load (ADR-0007)
 - **Tipo:** hito de configuración + código, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 10 — se actualiza tras push)
+- **Commit:** `d7874b8` (feat(data): integración scan→save→load — ADR-0007, saveTracks/clearAll, FakeTrackDao, 21 tests repo; total 75 tests verdes)
 - **Qué se hizo:** ADR-0007 aprobada (B1: 2 métodos en `LibraryRepository`). `LibraryRepository.kt` +2 métodos (saveTracks, clearAll). `LibraryRepositoryImpl.kt` +2 métodos con withContext IO + import toEntity. `FakeTrackDao.kt` in-memory replicando semántica Room (REPLACE, sort, search case-insensitive). `LibraryRepositoryImplTest.kt` 21 tests JVM.
 - **Verificación:** `:core:data:compileDebugKotlin` = BUILD SUCCESSFUL; `:core:data:test` = BUILD SUCCESSFUL in 1m 29s (33/33 tests: 12 mapper + 21 repo impl).
 - **Qué NO hay:** `:core:playback` (Media3), `:feature:library` (UI), `:app` con Activity. La orquestación del flujo scan→save→load (llamar scanner.scan() + repo.saveTracks + repo.getAllTracks) se hará en `:feature:library` o `:app` en sesiones 11-12.

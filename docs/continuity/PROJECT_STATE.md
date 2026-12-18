@@ -5,12 +5,12 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: pendiente (cierre sesión 10)
+- Último commit funcional: `d7874b8` (feat(data): integración scan→save→load; cierre sesión 10)
 - Builds: `./gradlew build --no-daemon` → BUILD SUCCESSFUL (B-0001)
 - Tests: `:core:domain` 10/10; `:core:media` 32/32; `:core:data` 33/33 (T-0005)
 - Compilación: `:core:data:compileDebugKotlin` → BUILD SUCCESSFUL (7 métodos de LibraryRepositoryImpl)
 - Módulos cerrados: ninguno (v0.1 sin app ejecutable)
-- Working tree: cambios sin commitear (se cierra en sesión 10)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
