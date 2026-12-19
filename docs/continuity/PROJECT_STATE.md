@@ -5,12 +5,12 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: pendiente (cierre sesión 11B1)
+- Último commit funcional: `bb3cdd3` (feat(app): primera APK instalable; cierre sesión 11B1)
 - Builds: `:app:assembleDebug` → BUILD SUCCESSFUL (APK 8.5 MB, C-0009)
 - Tests: `:core:domain` 10/10; `:core:media` 32/32; `:core:data` 33/33 (total 75 verdes)
 - Compilación: `:app:compileDebugKotlin` BUILD SUCCESSFUL (post-fix `api`)
 - Módulos cerrados: ninguno (v0.1 sin validación en dispositivo)
-- Working tree: cambios sin commitear (se cierra en 11B1)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
