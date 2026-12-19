@@ -15,14 +15,14 @@ Mapa real de módulos, dependencias y contratos. Contrastado con `settings.gradl
 | :core:playback | `core/playback/` | android.library + kotlin.android | `com.aura.core.playback` | Media3, MediaSessionService, un deck, cola, controles, audio focus. | Un solo propietario de sesión; sin IA/DSP pesado. |
 | :feature:library | `feature/library/` | android.library + kotlin.android | `com.aura.feature.library` | Biblioteca, búsqueda, artistas/álbumes, favoritos, listas manuales, exclusiones. | No es fuente de verdad ni ejecuta análisis pesado. |
 
-**Estado real (sesión 11A):**
-- `:core:domain`: `Track` (con `path: String`), `Playlist`, `RepeatMode`; `PlaybackController` (setQueue ahora `tracks: List<Track>`, ADR-0008), `LibraryRepository` (7 métodos: 5 lectura + saveTracks + clearAll). 10 tests JUnit verdes.
-- `:core:media`: `TrackFilter` + `TrackFilterTest` (32 tests); `MediaStoreScanner` (sin tests JVM). Deps: project(":core:domain") + JUnit test.
-- `:core:data`: `TrackEntity`, `TrackDao` (7 queries), `AuraDatabase`, `TrackMapper`, `LibraryRepositoryImpl` (7 métodos). 33 tests JVM verdes (mapper 12 + repo impl 21 con FakeTrackDao). Deps: project(":core:domain") + Room 2.6.1 + coroutines + JUnit test.
-- `:core:playback`: **compilando con Media3 1.5.0** — `PlaybackControllerImpl` (6 métodos con withContext Main.immediate + toMediaItem helper), `AuraMediaSessionService` (MediaSessionService con ExoPlayer + AudioAttributes + handleAudioBecomingNoisy + lifecycle). Manifest con service `foregroundServiceType="mediaPlayback"` + intent-filter Media3. Sin tests JVM (Media3 es Android APIs — validación en dispositivo en 11B). Deps: project(":core:domain") + media3-exoplayer + media3-session + media3-common + coroutines.
-- `app/src/main/AndroidManifest.xml`: permisos (ADR-0006). Sin código Kotlin en `app/`.
-- `:feature:library`: esqueleto Gradle sin código.
-- ADRs aprobadas: 0001-0008 (ADR-0008 cambio setQueue + arquitectura Media3).
+**Estado real (sesión 11B1):**
+- `:core:domain`: Track, Playlist, RepeatMode; PlaybackController (setQueue List<Track>), LibraryRepository (7 métodos). 10 tests.
+- `:core:media`: TrackFilter + TrackFilterTest (32 tests); MediaStoreScanner. **`api(project(":core:domain"))`** (fix visibilidad transitiva).
+- `:core:data`: TrackEntity, TrackDao (7 queries), AuraDatabase, TrackMapper, LibraryRepositoryImpl (7 métodos). 33 tests. **`api(project(":core:domain"))` + `api(libs.androidx.room.runtime)`** (fix visibilidad transitiva).
+- `:core:playback`: Media3 1.5.0 compilando — PlaybackControllerImpl + AuraMediaSessionService + manifest service mediaPlayback. No incluido en APK de 11B1 (sin dep de `:app` aún; va en 11B2).
+- `app/`: **PRIMERA APP EJECUTABLE** — MainActivity con Compose (ComponentActivity + MaterialTheme). Permiso runtime (ActivityResultContracts.RequestPermission) para READ_MEDIA_AUDIO (API 33+) / READ_EXTERNAL_STORAGE (API ≤32). LaunchedEffect(hasPermission) orquesta scan→save→load. LibraryScreen con LazyColumn + TrackRow + botón "Escanear de nuevo". Deps: project(:core:data) + project(:core:media) + Compose (bom, material3, activity-compose, ui, lifecycle-runtime-ktx) + core-ktx. `buildFeatures { compose = true }`. Manifest: MainActivity LAUNCHER + theme builtin. APK debug generado: 8.5 MB.
+- `:feature:library`: esqueleto Gradle sin código (UI en :app de momento; se migra a feature en sesión 12).
+- ADRs aprobadas: 0001-0009 (ADR-0009 MediaController + alcance 11B1/11B2).
 
 ## Módulos futuros (NO crear hasta su etapa)
 

@@ -154,3 +154,13 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Sin tests JVM:** Media3 es Android APIs (validación real en dispositivo en sesión 11B). No se añade Robolectric (ADR-0005).
 - **Qué NO hay:** `:app` ejecutable (Activity + permiso runtime + orquestación scan→save→load→reproducir + validación en dispositivo). Sin `:feature:library`. Sin prueba en dispositivo aún.
 - **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado (validación pendiente sesión 11B).
+
+
+## Hito C-0009 — 2026-12-19 — Primera APK instalable de la app
+- **Tipo:** hito de app ejecutable, NO checkpoint de producto (falta validación en dispositivo).
+- **Commit:** (pendiente de commitear en cierre de sesión 11B1 — se actualiza tras push)
+- **APK:** `app/build/outputs/apk/debug/app-debug.apk`, 8.5 MB, Android package válido. Generada con `./gradlew :app:assembleDebug --no-daemon` = BUILD SUCCESSFUL in 2m (77 tasks: 23 executed, 54 up-to-date).
+- **Qué hay en la app:** MainActivity + Compose (MaterialTheme + Surface). Permiso runtime (READ_MEDIA_AUDIO en API 33+ / READ_EXTERNAL_STORAGE en API ≤32) via ActivityResultContracts.RequestPermission. LaunchedEffect(hasPermission) orquesta scan→save→load. LibraryScreen con LazyColumn + TrackRow (título + artista + álbum) + botón "Escanear de nuevo". Sin reproducción aún (11B2).
+- **Fix importante:** `implementation` → `api` en `:core:data` (project domain + room.runtime) y `:core:media` (project domain). Sin esto, `:app` no veía `Track`, `RoomDatabase`, `LibraryRepository` (visibilidad no transitiva de `implementation`).
+- **Qué NO hay:** reproducción (MediaController + PlaybackControllerImpl + Play/Stop — sesión 11B2); `:feature:library` separada; design tokens; validación en dispositivo; UI pulida.
+- **Por qué NO es checkpoint de producto:** falta validación en dispositivo real (instalar, permiso, lista carga, reproducción, notificación, audio focus, segundo plano).

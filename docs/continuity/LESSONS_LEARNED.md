@@ -81,3 +81,14 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
 - **Verificación:** `wc -l` + `cat` del archivo creado por el primer pego → archivo íntegro (28 líneas, contenido esperado). El `OK` del primer pego confirmaba creación exitosa.
 - **Lección:** si el primer pego imprimió `OK`, el archivo existe. Los errores de bash de pegos duplicados son ruido. Siempre verificar con `wc -l` + `cat` después de un pego doble antes de asumir corrupción.
 - **Prevención:** no pegar el mismo bloque dos veces. Si el primer pego no imprimió `OK`, esperar el prompt `$` y reintentar UNA vez, no dos.
+
+
+## 2026-12-19 — Gradle: implementation vs api para visibilidad transitiva
+- **Síntoma:** `:core:data` y `:core:media` compilaban bien, pero `:app:compileDebugKotlin` falló con cientos de `Unresolved reference 'domain'`, `Unresolved reference 'Track'`, `Cannot access 'androidx.room.RoomDatabase' which is a supertype of 'AuraDatabase'`, `Cannot access 'com.aura.core.domain.contract.LibraryRepository' which is a supertype of 'LibraryRepositoryImpl'`.
+- **Causa raíz:** `:core:data` y `:core:media` declaraban `implementation(project(":core:domain"))` y `implementation(libs.androidx.room.runtime)`. `implementation` en Gradle **no expone** transitivamente las dependencias a los consumidores. `:app` no ve `Track` (domain) ni `RoomDatabase` (room.runtime) aunque `:core:data` los use internamente. El API público de `:core:data` (`LibraryRepositoryImpl : LibraryRepository`, `AuraDatabase : RoomDatabase`) usa esos tipos → `:app` necesita verlos.
+- **Solución verificada (commit sesión 11B1):**
+  - `core/data/build.gradle.kts`: `implementation(project(":core:domain"))` → `api(...)` + `implementation(libs.androidx.room.runtime)` → `api(...)`.
+  - `core/media/build.gradle.kts`: `implementation(project(":core:domain"))` → `api(...)`.
+  - `:app:compileDebugKotlin` = BUILD SUCCESSFUL in 56s tras el fix.
+- **Regla Gradle:** usar `api(...)` cuando el API público del módulo (interfaces implementadas, tipos de retorno, superclases, tipos de parámetros) expone la dependencia. Usar `implementation(...)` cuando la dependencia es solo interna.
+- **Prevención:** al añadir una dependencia a un módulo, evaluar: ¿algún tipo de esta dependencia aparece en el API público? Si sí → `api`. Si no → `implementation`. `:core:data` y `:core:media` usan `Track` y `LibraryRepository` (domain) en su API → `api`. `:core:data` usa `RoomDatabase` (room.runtime) en su API → `api`. `room-ktx` y `coroutines` son implementación interna → `implementation`.

@@ -1,33 +1,34 @@
 # PROJECT_STATE — AURA
 
-**Última actualización:** 2026-12-18
-**Fase:** v0.1 · :core:playback compilando con Media3 — listo para :app + validación en dispositivo
+**Última actualización:** 2026-12-19
+**Fase:** v0.1 · Primera APK instalable — lista para validar en dispositivo
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: `597fb14` (feat(playback): :core:playback con Media3; cierre sesión 11A)
-- Builds: `./gradlew build --no-daemon` → BUILD SUCCESSFUL (B-0001)
+- Último commit funcional: pendiente (cierre sesión 11B1)
+- Builds: `:app:assembleDebug` → BUILD SUCCESSFUL (APK 8.5 MB, C-0009)
 - Tests: `:core:domain` 10/10; `:core:media` 32/32; `:core:data` 33/33 (total 75 verdes)
-- Compilación: `:core:playback:compileDebugKotlin` → BUILD SUCCESSFUL (Media3 1.5.0, C-0008)
-- Módulos cerrados: ninguno (v0.1 sin app ejecutable)
-- Working tree: limpio, sincronizado con `origin/main`
+- Compilación: `:app:compileDebugKotlin` BUILD SUCCESSFUL (post-fix `api`)
+- Módulos cerrados: ninguno (v0.1 sin validación en dispositivo)
+- Working tree: cambios sin commitear (se cierra en 11B1)
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
-- `:core:domain`: Track, Playlist, RepeatMode; contratos (PlaybackController con setQueue(tracks: List<Track>), LibraryRepository con 7 métodos). 10 tests.
-- `:core:media`: TrackFilter + TrackFilterTest (32 tests) + MediaStoreScanner.
-- `:core:data`: Room + mappers + LibraryRepositoryImpl (7 métodos). 33 tests (mapper 12 + repo impl 21 con FakeTrackDao).
-- `:core:playback`: **Media3** — PlaybackControllerImpl (6 métodos + toMediaItem) + AuraMediaSessionService (ExoPlayer + MediaSession + AudioFocus). Manifest con service mediaPlayback. Compila.
-- `app/src/main/AndroidManifest.xml`: permisos READ_EXTERNAL_STORAGE + READ_MEDIA_AUDIO (ADR-0006). Sin código Kotlin en `app/`.
-- `gradle/libs.versions.toml`: KSP 2.0.21-1.0.27 + plugin KSP + Media3 1.5.0.
-- Gradle wrapper 8.10.2, gradle.properties para Codespace (ADR-0004).
-- `docs/`: producto, ADRs (0001-0008), continuidad, calidad, licencias.
+- `:core:domain`: Track, Playlist, RepeatMode; contratos. 10 tests.
+- `:core:media`: TrackFilter + TrackFilterTest (32 tests) + MediaStoreScanner. `api(project(":core:domain"))`.
+- `:core:data`: Room + mappers + LibraryRepositoryImpl (7 métodos). 33 tests. `api(project(":core:domain"))` + `api(libs.androidx.room.runtime)`.
+- `:core:playback`: Media3 1.5.0 compilando — PlaybackControllerImpl + AuraMediaSessionService. No incluido en APK de 11B1 (sin dep de `:app`).
+- `app/`: **PRIMERA APP EJECUTABLE** — MainActivity + Compose. Permiso runtime. LaunchedEffect scan→save→load. LibraryScreen (LazyColumn + TrackRow + botón rescan). Manifest con MainActivity LAUNCHER + theme builtin. `buildFeatures { compose = true }`. APK debug 8.5 MB.
+- `:feature:library`: esqueleto sin código (UI en :app de momento).
+- `gradle/libs.versions.toml`: KSP 2.0.21-1.0.27 + Media3 1.5.0 + Compose BOM.
+- `docs/`: producto, ADRs (0001-0009), continuidad, calidad, licencias.
 
 ## Entorno (Codespace)
 - JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 persistido en `~/.bashrc`. Verificar `java -version` al inicio.
 - Android SDK en `$HOME/android-sdk` (platforms;android-35, build-tools;34.0.0, platform-tools).
 - `./gradlew build --no-daemon` con config de ADR-0004.
 - Dispositivos objetivo: Xiaomi Redmi 9S (Android 11/12), Cubot KingKong ES 5 (Android 16).
+- **APK generada:** `app/build/outputs/apk/debug/app-debug.apk` (8.5 MB). Descargar del Codespace → sideload manual en dispositivo.
 
 ## Hitos conseguidos
 - **B-0001**: build verificado (`2eed05b`, sesión 4)
@@ -41,21 +42,23 @@
 - **C-0006**: `:core:data` completo (`72aad23`, sesión 9B2)
 - **T-0005**: 33 tests verdes `:core:data` (`d7874b8`, sesión 10)
 - **C-0007**: integración scan→save→load (`d7874b8`, sesión 10)
-- **C-0008**: `:core:playback` compilando con Media3 (sesión 11A)
+- **C-0008**: `:core:playback` compilando con Media3 (`597fb14`, sesión 11A)
+- **C-0009**: primera APK instalable (sesión 11B1)
 
 ## Total tests verdes: 75 (10 domain + 32 media + 33 data)
 
 ## Bloqueos
 - Ningún bloqueo crítico para código JVM puro.
-- Instrumented tests y validación real: requieren dispositivo (sesión 11B).
+- Validación real en dispositivo: pendiente (instalar APK, permiso, lista carga, reproducción — sesión 11B2).
 - Warning Kotlin compile daemon: no bloquea, monitorizar.
 
-## Tarea inmediata (sesión 11B)
-1. `:app` ejecutable: MainActivity (Compose) + permiso runtime + orquestación scan→save→load→reproducir.
-2. Añadir deps Compose + project(:core:data) + project(:core:media) + project(:core:playback) a `:app`.
-3. Añadir permisos FOREGROUND_SERVICE + FOREGROUND_SERVICE_MEDIA_PLAYBACK.
-4. `./gradlew :app:assembleDebug --no-daemon` → APK.
-5. **Validación en dispositivo** (Xiaomi o Cubot): instalar, permiso, biblioteca carga, reproducción, notificación, audio focus, segundo plano.
+## Tarea inmediata (sesión 11B2)
+1. Añadir `implementation(project(":core:playback"))` a `:app`.
+2. Añadir permisos `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` a manifest.
+3. `MainActivity`: crear `MediaController` (Media3) via `SessionToken` + `MediaController.Builder(context, sessionToken).buildAsync()`. `PlaybackControllerImpl(mediaController)`.
+4. Botones Play/Pause + click en track para reproducir.
+5. **Validar en dispositivo real (Xiaomi o Cubot):** descargar APK del Codespace → sideload → abrir app → permiso → lista carga → reproducir → notificación → audio focus → segundo plano.
+6. Actualizar `TEST_MATRIX` T-0001..T-0007 con resultados.
 
 ## Notas
 - La memoria de conversación no sustituye la inspección del repo.
@@ -63,3 +66,4 @@
 - En Codespace: `./gradlew build --no-daemon` con config ADR-0004.
 - El display del terminal glitchea; confiar en `wc -l` + `cat`.
 - Antes de pegar código de otra app en esta terminal: **NO**. Package AURA = `com.aura.*`.
+- Gradle: `implementation` vs `api` — ver LESSONS_LEARNED 2026-12-19.
