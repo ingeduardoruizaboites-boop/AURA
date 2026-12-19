@@ -15,13 +15,14 @@ Mapa real de módulos, dependencias y contratos. Contrastado con `settings.gradl
 | :core:playback | `core/playback/` | android.library + kotlin.android | `com.aura.core.playback` | Media3, MediaSessionService, un deck, cola, controles, audio focus. | Un solo propietario de sesión; sin IA/DSP pesado. |
 | :feature:library | `feature/library/` | android.library + kotlin.android | `com.aura.feature.library` | Biblioteca, búsqueda, artistas/álbumes, favoritos, listas manuales, exclusiones. | No es fuente de verdad ni ejecuta análisis pesado. |
 
-**Estado real (sesión 10):**
-- `:core:domain`: `Track` (con `path: String`), `Playlist`, `RepeatMode`; `PlaybackController`, `LibraryRepository` (interfaces, ahora con `saveTracks` + `clearAll` — 7 métodos). 10 tests JUnit verdes. Deps: `testImplementation(libs.junit)`.
-- `:core:media`: `TrackFilter` + `TrackFilterTest` (32 tests); `MediaStoreScanner` (sin tests JVM). Deps: `implementation(project(":core:domain"))`, `testImplementation(libs.junit)`.
-- `:core:data`: **completo + integración scan→save→load** — `TrackEntity`, `TrackDao` (7 queries), `AuraDatabase`, `TrackMapper`, `LibraryRepositoryImpl` (7 métodos: 5 lectura + saveTracks + clearAll). 33 tests JVM verdes (`TrackMapperTest` 12 + `LibraryRepositoryImplTest` 21 con `FakeTrackDao`). Deps: project(":core:domain") + Room 2.6.1 + kotlinx-coroutines-android + JUnit test.
+**Estado real (sesión 11A):**
+- `:core:domain`: `Track` (con `path: String`), `Playlist`, `RepeatMode`; `PlaybackController` (setQueue ahora `tracks: List<Track>`, ADR-0008), `LibraryRepository` (7 métodos: 5 lectura + saveTracks + clearAll). 10 tests JUnit verdes.
+- `:core:media`: `TrackFilter` + `TrackFilterTest` (32 tests); `MediaStoreScanner` (sin tests JVM). Deps: project(":core:domain") + JUnit test.
+- `:core:data`: `TrackEntity`, `TrackDao` (7 queries), `AuraDatabase`, `TrackMapper`, `LibraryRepositoryImpl` (7 métodos). 33 tests JVM verdes (mapper 12 + repo impl 21 con FakeTrackDao). Deps: project(":core:domain") + Room 2.6.1 + coroutines + JUnit test.
+- `:core:playback`: **compilando con Media3 1.5.0** — `PlaybackControllerImpl` (6 métodos con withContext Main.immediate + toMediaItem helper), `AuraMediaSessionService` (MediaSessionService con ExoPlayer + AudioAttributes + handleAudioBecomingNoisy + lifecycle). Manifest con service `foregroundServiceType="mediaPlayback"` + intent-filter Media3. Sin tests JVM (Media3 es Android APIs — validación en dispositivo en 11B). Deps: project(":core:domain") + media3-exoplayer + media3-session + media3-common + coroutines.
 - `app/src/main/AndroidManifest.xml`: permisos (ADR-0006). Sin código Kotlin en `app/`.
-- `:core:playback`, `:feature:library`: esqueleto Gradle sin código.
-- ADRs aprobadas: 0001-0007 (ADR-0007 integración scan→save→load).
+- `:feature:library`: esqueleto Gradle sin código.
+- ADRs aprobadas: 0001-0008 (ADR-0008 cambio setQueue + arquitectura Media3).
 
 ## Módulos futuros (NO crear hasta su etapa)
 

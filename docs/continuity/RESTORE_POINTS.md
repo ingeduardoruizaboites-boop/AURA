@@ -145,3 +145,12 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Verificación:** `:core:data:compileDebugKotlin` = BUILD SUCCESSFUL; `:core:data:test` = BUILD SUCCESSFUL in 1m 29s (33/33 tests: 12 mapper + 21 repo impl).
 - **Qué NO hay:** `:core:playback` (Media3), `:feature:library` (UI), `:app` con Activity. La orquestación del flujo scan→save→load (llamar scanner.scan() + repo.saveTracks + repo.getAllTracks) se hará en `:feature:library` o `:app` en sesiones 11-12.
 - **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado.
+
+## Hito C-0008 — 2026-12-18 — :core:playback compilando con Media3
+- **Tipo:** hito de configuración + código, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 11A — se actualiza tras push)
+- **Qué se hizo:** ADR-0008 aprobada. `PlaybackController` (domain) cambio de firma `setQueue(tracks: List<Track>, startIndex)`. `:core:playback` con deps Media3 1.5.0 (exoplayer + session + common) + coroutines + domain. `PlaybackControllerImpl` (6 métodos con withContext Main.immediate + toMediaItem helper). `AuraMediaSessionService` (MediaSessionService con ExoPlayer + AudioAttributes + handleAudioBecomingNoisy + onGetSession + onDestroy). Manifest del módulo con `<service foregroundServiceType="mediaPlayback" exported intent-filter>`.
+- **Verificación:** `./gradlew :core:playback:compileDebugKotlin --no-daemon` = BUILD SUCCESSFUL in 1m 50s (8 tasks: 5 executed, 3 from cache). Media3 1.5.0 + Kotlin 2.0.21 + AGP 8.7.2 compatibles.
+- **Sin tests JVM:** Media3 es Android APIs (validación real en dispositivo en sesión 11B). No se añade Robolectric (ADR-0005).
+- **Qué NO hay:** `:app` ejecutable (Activity + permiso runtime + orquestación scan→save→load→reproducir + validación en dispositivo). Sin `:feature:library`. Sin prueba en dispositivo aún.
+- **Por qué NO es checkpoint de producto:** falta app ejecutable, UI, dispositivo probado (validación pendiente sesión 11B).
