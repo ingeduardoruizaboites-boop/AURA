@@ -5,12 +5,12 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: pendiente (cierre sesión 11B2)
+- Último commit funcional: `27f6f9e` (docs coherencia 11B2); código 11B2 en `59e3c99`
 - APK: `app/build/outputs/apk/debug/app-debug.apk` 13 MB (con reproducción + Diagnostics)
 - Tests: `:core:domain` 10/10; `:core:media` 32/32; `:core:data` 33/33 (total 75 verdes)
 - Compilación: `:app:compileDebugKotlin` BUILD SUCCESSFUL (post-fix api en :core:playback)
 - Módulos cerrados: ninguno (v0.1 sin validación en dispositivo)
-- Working tree: cambios sin commitear (se cierra en 11B2)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
