@@ -5,11 +5,11 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: pendiente (cierre sesión 11C)
+- Último commit funcional: `8432739` (docs(ux): ADR-0011 visión UI + TEST_MATRIX validación empírica V-0001; cierre sesión 11C)
 - APK: `app/build/outputs/apk/debug/app-debug.apk` 13 MB (validada en Cubot Android 16)
 - Tests: `:core:domain` 10/10; `:core:media` 32/32; `:core:data` 33/33 (total 75 unitarios verdes)
 - Validación empírica: **V-0001** — 7/7 pruebas críticas OK en Cubot KingKong ES 5, Android 16
-- Working tree: cambios sin commitear (se cierra en 11C)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
