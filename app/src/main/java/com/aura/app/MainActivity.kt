@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -43,11 +44,22 @@ import com.aura.core.media.scanner.MediaStoreScanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.content.ComponentName
+import androidx.compose.foundation.clickable
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.aura.core.playback.AuraMediaSessionService
+import com.aura.core.playback.PlaybackControllerImpl
+import com.google.common.util.concurrent.MoreExecutors
+import androidx.compose.runtime.DisposableEffect
+import androidx.media3.common.Player
 
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Diagnostics.init(applicationContext)
+        Diagnostics.logSessionStart(applicationContext)
         setContent {
             MaterialTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -55,6 +67,11 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        Diagnostics.log("SESSION_END")
+        super.onDestroy()
     }
 }
 
@@ -79,15 +96,20 @@ private fun AppRoot() {
     var tracks by remember { mutableStateOf<List<Track>>(emptyList()) }
     var isLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var isPlaying by remember { mutableStateOf(false) }
+    var mediaController by remember { mutableStateOf<MediaController?>(null) }
+    var playbackController by remember { mutableStateOf<PlaybackControllerImpl?>(null) }
 
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
+        Diagnostics.log("PERMISSION_RESULT", "granted" to granted)
         hasPermission = granted
     }
 
     LaunchedEffect(hasPermission) {
         if (!hasPermission) return@LaunchedEffect
+        Diagnostics.log("SCAN_START")
         isLoading = true
         error = null
         try {
@@ -97,14 +119,52 @@ private fun AppRoot() {
                 )
                 val scanner = MediaStoreScanner(context.applicationContext.contentResolver)
                 val scanned = scanner.scan()
+                Diagnostics.log("SCAN_DONE", "count" to scanned.size)
+                Diagnostics.log("SAVE_START", "count" to scanned.size)
                 repo.saveTracks(scanned)
-                repo.getAllTracks()
+                Diagnostics.log("SAVE_DONE")
+                Diagnostics.log("LOAD_START")
+                val all = repo.getAllTracks()
+                Diagnostics.log("LOAD_DONE", "count" to all.size)
+                all
             }
             tracks = result
         } catch (e: Exception) {
+            Diagnostics.log("ERROR", "phase" to "scan_save_load", "msg" to (e.message ?: e::class.simpleName))
             error = "Error: ${e.message ?: e::class.simpleName}"
         } finally {
             isLoading = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        Diagnostics.log("MEDIA_CONTROLLER_BUILD_START")
+        val sessionToken = SessionToken(
+            context.applicationContext,
+            ComponentName(context.applicationContext, AuraMediaSessionService::class.java)
+        )
+        val future = MediaController.Builder(context.applicationContext, sessionToken).buildAsync()
+        future.addListener({
+            try {
+                val controller = future.get()
+                mediaController = controller
+                playbackController = PlaybackControllerImpl(controller)
+                Diagnostics.log("MEDIA_CONTROLLER_CONNECTED")
+                controller.addListener(object : Player.Listener {
+                    override fun onIsPlayingChanged(playing: Boolean) {
+                        isPlaying = playing
+                    }
+                })
+            } catch (t: Throwable) {
+                Diagnostics.log("MEDIA_CONTROLLER_ERROR", "msg" to (t.message ?: t::class.simpleName))
+            }
+        }, MoreExecutors.directExecutor())
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            Diagnostics.log("MEDIA_CONTROLLER_RELEASE")
+            mediaController?.release()
         }
     }
 
@@ -113,10 +173,16 @@ private fun AppRoot() {
         isLoading = isLoading,
         error = error,
         tracks = tracks,
-        onRequestPermission = { launcher.launch(permission) },
+        isPlaying = isPlaying,
+        onRequestPermission = {
+            Diagnostics.log("PERMISSION_REQUEST", "permission" to permission)
+            launcher.launch(permission)
+        },
         onRescan = {
+            Diagnostics.log("RESCAN_CLICK")
             scope.launch {
                 if (!hasPermission) {
+                    Diagnostics.log("PERMISSION_REQUEST", "permission" to permission)
                     launcher.launch(permission)
                     return@launch
                 }
@@ -134,9 +200,49 @@ private fun AppRoot() {
                     }
                     tracks = result
                 } catch (e: Exception) {
+                    Diagnostics.log("ERROR", "phase" to "rescan", "msg" to (e.message ?: e::class.simpleName))
                     error = "Error: ${e.message ?: e::class.simpleName}"
                 } finally {
                     isLoading = false
+                }
+            }
+        },
+        onPlayPause = {
+            scope.launch {
+                val pc = playbackController
+                if (pc == null) {
+                    Diagnostics.log("PLAYBACK_ERROR", "msg" to "no_controller")
+                    return@launch
+                }
+                try {
+                    if (isPlaying) {
+                        pc.pause()
+                        Diagnostics.log("PLAYBACK_PAUSE")
+                    } else {
+                        pc.play()
+                        Diagnostics.log("PLAYBACK_PLAY")
+                    }
+                } catch (e: Exception) {
+                    Diagnostics.log("PLAYBACK_ERROR", "msg" to (e.message ?: e::class.simpleName))
+                }
+            }
+        },
+        onTrackClick = { index ->
+            val track = tracks.getOrNull(index)
+            Diagnostics.log("TRACK_CLICK", "index" to index, "title" to (track?.title ?: "?"))
+            scope.launch {
+                val pc = playbackController
+                if (pc == null) {
+                    Diagnostics.log("PLAYBACK_ERROR", "msg" to "no_controller")
+                    return@launch
+                }
+                try {
+                    Diagnostics.log("PLAYBACK_SET_QUEUE", "startIndex" to index, "count" to tracks.size)
+                    pc.setQueue(tracks, index)
+                    pc.play()
+                    Diagnostics.log("PLAYBACK_PLAY")
+                } catch (e: Exception) {
+                    Diagnostics.log("PLAYBACK_ERROR", "msg" to (e.message ?: e::class.simpleName))
                 }
             }
         },
@@ -149,15 +255,27 @@ private fun LibraryScreen(
     isLoading: Boolean,
     error: String?,
     tracks: List<Track>,
+    isPlaying: Boolean,
     onRequestPermission: () -> Unit,
     onRescan: () -> Unit,
+    onPlayPause: () -> Unit,
+    onTrackClick: (Int) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(text = "AURA", style = MaterialTheme.typography.headlineMedium)
-        Button(
-            onClick = onRescan,
+        Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        ) { Text("Escanear de nuevo") }
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Button(
+                onClick = onRescan,
+                modifier = Modifier.weight(1f),
+            ) { Text("Escanear") }
+            Button(
+                onClick = onPlayPause,
+                modifier = Modifier.weight(1f),
+            ) { Text(if (isPlaying) "Pausa" else "Play") }
+        }
         when {
             !hasPermission -> {
                 Column(
@@ -178,15 +296,25 @@ private fun LibraryScreen(
             )
             tracks.isEmpty() -> Text("No hay musica en el dispositivo.")
             else -> LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
-                items(tracks) { track -> TrackRow(track) }
+                itemsIndexed(tracks) { index, track ->
+                    TrackRow(track = track, onClick = { onTrackClick(index) })
+                }
             }
         }
     }
 }
 
 @Composable
-private fun TrackRow(track: Track) {
-    Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+private fun TrackRow(
+    track: Track,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clickable(onClick = onClick),
+    ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(text = track.title, style = MaterialTheme.typography.bodyLarge)
             Text(

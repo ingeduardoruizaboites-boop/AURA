@@ -92,3 +92,16 @@ Sin lecciones registradas. El proyecto acaba de arrancar.
   - `:app:compileDebugKotlin` = BUILD SUCCESSFUL in 56s tras el fix.
 - **Regla Gradle:** usar `api(...)` cuando el API público del módulo (interfaces implementadas, tipos de retorno, superclases, tipos de parámetros) expone la dependencia. Usar `implementation(...)` cuando la dependencia es solo interna.
 - **Prevención:** al añadir una dependencia a un módulo, evaluar: ¿algún tipo de esta dependencia aparece en el API público? Si sí → `api`. Si no → `implementation`. `:core:data` y `:core:media` usan `Track` y `LibraryRepository` (domain) en su API → `api`. `:core:data` usa `RoomDatabase` (room.runtime) en su API → `api`. `room-ktx` y `coroutines` son implementación interna → `implementation`.
+
+
+## 2026-12-19 — Refuerzo: implementation vs api (3er caso — :core:playback/Media3)
+- **Contexto:** mismo patrón que sesión 11B1 (caso `:core:data` → Room + `:core:media` → domain). Ahora en `:core:playback` → Media3.
+- **Síntoma:** `:app:compileDebugKotlin` falló con `Unresolved reference 'MediaController'`, `'SessionToken'`, `'Player'`, `'MoreExecutors'`, `Cannot access class 'androidx.media3.common.Player'`. :core:playback compilaba bien por separado.
+- **Causa:** `:core:playback` declara `implementation(libs.androidx.media3.exoplayer/session/common)`. El API público `PlaybackControllerImpl(player: Player)` usa `Player` de Media3 common. `:app` necesita ver Media3 → `api`.
+- **Solución verificada:** cambiar las 3 deps Media3 a `api(...)` en `core/playback/build.gradle.kts`. `:app:compileDebugKotlin` = BUILD SUCCESSFUL in 2m 13s.
+- **Regla reforzada:** el patrón se ha dado 3 veces (Room, domain, Media3). **Regla operativa permanente:** al crear un módulo, evaluar cada dep: ¿su tipo aparece en el API público del módulo? Si sí → `api`. Si no → `implementation`. Aplicar **proactivamente** en módulos nuevos, no esperar al fallo de compilación del consumidor.
+- **Casos concretos del proyecto:**
+  - `:core:data` → `api(project(":core:domain"))` + `api(libs.androidx.room.runtime)` + `implementation(room-ktx, coroutines, ksp)`
+  - `:core:media` → `api(project(":core:domain"))` + `implementation(junit-test)`
+  - `:core:playback` → `api(project(":core:domain"))` + `api(media3-exoplayer/session/common)` + `implementation(coroutines)`
+- **Prevención:** `:feature:library` (sesión 12) usará `api`/`implementation` correctamente desde el inicio. Al añadir Compose/ViewModel/Material3 al feature, evaluar qué tipos son API pública del feature.

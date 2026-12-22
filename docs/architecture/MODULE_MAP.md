@@ -15,14 +15,14 @@ Mapa real de módulos, dependencias y contratos. Contrastado con `settings.gradl
 | :core:playback | `core/playback/` | android.library + kotlin.android | `com.aura.core.playback` | Media3, MediaSessionService, un deck, cola, controles, audio focus. | Un solo propietario de sesión; sin IA/DSP pesado. |
 | :feature:library | `feature/library/` | android.library + kotlin.android | `com.aura.feature.library` | Biblioteca, búsqueda, artistas/álbumes, favoritos, listas manuales, exclusiones. | No es fuente de verdad ni ejecuta análisis pesado. |
 
-**Estado real (sesión 11B1):**
+**Estado real (sesión 11B2):**
 - `:core:domain`: Track, Playlist, RepeatMode; PlaybackController (setQueue List<Track>), LibraryRepository (7 métodos). 10 tests.
 - `:core:media`: TrackFilter + TrackFilterTest (32 tests); MediaStoreScanner. **`api(project(":core:domain"))`** (fix visibilidad transitiva).
 - `:core:data`: TrackEntity, TrackDao (7 queries), AuraDatabase, TrackMapper, LibraryRepositoryImpl (7 métodos). 33 tests. **`api(project(":core:domain"))` + `api(libs.androidx.room.runtime)`** (fix visibilidad transitiva).
-- `:core:playback`: Media3 1.5.0 compilando — PlaybackControllerImpl + AuraMediaSessionService + manifest service mediaPlayback. No incluido en APK de 11B1 (sin dep de `:app` aún; va en 11B2).
-- `app/`: **PRIMERA APP EJECUTABLE** — MainActivity con Compose (ComponentActivity + MaterialTheme). Permiso runtime (ActivityResultContracts.RequestPermission) para READ_MEDIA_AUDIO (API 33+) / READ_EXTERNAL_STORAGE (API ≤32). LaunchedEffect(hasPermission) orquesta scan→save→load. LibraryScreen con LazyColumn + TrackRow + botón "Escanear de nuevo". Deps: project(:core:data) + project(:core:media) + Compose (bom, material3, activity-compose, ui, lifecycle-runtime-ktx) + core-ktx. `buildFeatures { compose = true }`. Manifest: MainActivity LAUNCHER + theme builtin. APK debug generado: 8.5 MB.
-- `:feature:library`: esqueleto Gradle sin código (UI en :app de momento; se migra a feature en sesión 12).
-- ADRs aprobadas: 0001-0009 (ADR-0009 MediaController + alcance 11B1/11B2).
+- `:core:playback`: Media3 1.5.0 — PlaybackControllerImpl + AuraMediaSessionService + manifest service mediaPlayback. **`api(project(":core:domain"))` + `api(media3-*)`** (fix visibilidad transitiva, 3er caso). Ahora sí incluido en `:app` (dep añadida en 11B2).
+- `app/`: **APP EJECUTABLE CON REPRODUCCIÓN** — MainActivity + Compose. Permiso runtime. scan→save→load. LibraryScreen (LazyColumn + TrackRow clickable + botones "Escanear" + "Play/Pausa"). MediaController (Media3) en LaunchedEffect (SessionToken + buildAsync + ListenableFuture + MoreExecutors.directExecutor). PlaybackControllerImpl(mediaController). Player.Listener.onIsPlayingChanged. Click TrackRow → setQueue + play. DisposableEffect release. Diagnostics.kt (ADR-0010): session log en getExternalFilesDir("diagnostics")/session-YYYY-MM-DD-HHmmss.log, formato [HH:mm:ss.SSS] EVENT | k=v, @Synchronized, 14 eventos. Deps: project(:core:data, :core:media, :core:playback) + Compose (bom, material3, activity-compose, ui, lifecycle-runtime-ktx) + core-ktx. Manifest: LAUNCHER + 4 permisos (READ_EXTERNAL_STORAGE maxSdk 32, READ_MEDIA_AUDIO, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK) + theme builtin. APK debug: 13 MB (vs 8.5 MB 11B1 — Media3+Guava añadieron ~4.5 MB). Service MediaSessionService en merged manifest verificado.
+- `:feature:library`: esqueleto sin código (UI en :app; migración en sesión 12).
+- ADRs aprobadas: 0001-0010 (ADR-0010 Diagnostics log exportable).
 
 ## Módulos futuros (NO crear hasta su etapa)
 

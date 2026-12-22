@@ -164,3 +164,13 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Fix importante:** `implementation` → `api` en `:core:data` (project domain + room.runtime) y `:core:media` (project domain). Sin esto, `:app` no veía `Track`, `RoomDatabase`, `LibraryRepository` (visibilidad no transitiva de `implementation`).
 - **Qué NO hay:** reproducción (MediaController + PlaybackControllerImpl + Play/Stop — sesión 11B2); `:feature:library` separada; design tokens; validación en dispositivo; UI pulida.
 - **Por qué NO es checkpoint de producto:** falta validación en dispositivo real (instalar, permiso, lista carga, reproducción, notificación, audio focus, segundo plano).
+
+
+## Hito C-0010 — 2026-12-19 — APK con reproducción + Diagnostics log (validación empírica pendiente)
+- **Tipo:** hito de app ejecutable con reproducción + sistema de diagnóstico, NO checkpoint de producto (falta validación empírica en dispositivo).
+- **Commit:** (pendiente de commitear en cierre de sesión 11B2 — se actualiza tras push)
+- **APK:** `app/build/outputs/apk/debug/app-debug.apk`, 13 MB (vs 8.5 MB de 11B1 — Media3 + Guava añadieron ~4.5 MB). Manifest merged verificado: service AuraMediaSessionService con foregroundServiceType="mediaPlayback" + 4 permisos AURA + 2 transitivos (ACCESS_NETWORK_STATE, DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION de Media3/AndroidX).
+- **Qué se hizo:** ADR-0010 (Diagnostics log). Diagnostics.kt (session log exportable en getExternalFilesDir("diagnostics")). MainActivity: MediaController async (SessionToken + buildAsync + ListenableFuture + MoreExecutors.directExecutor), PlaybackControllerImpl, Player.Listener.onIsPlayingChanged, LibraryScreen con Play/Pause + TrackRow clickable, 14 eventos instrumentados. Manifest: FOREGROUND_SERVICE + FOREGROUND_SERVICE_MEDIA_PLAYBACK. app/build.gradle.kts: project(":core:playback"). Fix api en :core:playback (3er caso implementation→api: project domain + 3 Media3).
+- **Verificación:** :app:compileDebugKotlin BUILD SUCCESSFUL in 2m 13s; :app:assembleDebug BUILD SUCCESSFUL in 1m 28s (96 tasks); APK 13 MB generada.
+- **Qué NO hay:** validación empírica en dispositivo real (instalar, ejecutar, lista carga, reproducción audible, notificación, audio focus, segundo plano). :feature:library separada. Design tokens.
+- **Por qué NO es checkpoint de producto:** falta validación empírica en dispositivo. La APK existe y compila, pero no se ha ejecutado en hardware real aún.
