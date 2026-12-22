@@ -31,13 +31,17 @@ Dispositivos, escenarios, pruebas y resultados. Separar ejecutadas, pendientes y
 
 | ID | Escenario | Tipo | Dispositivo | Estado |
 |---|---|---|---|---|
-| T-0001 | Arranque de app sin crash | Manual | Por asignar | Pendiente |
-| T-0002 | Reproducción con pantalla apagada | Manual | Por asignar | Pendiente |
-| T-0003 | Controles auriculares/Bluetooth | Manual | Por asignar | Pendiente |
-| T-0004 | Cola, repeat, shuffle | Manual | Por asignar | Pendiente |
-| T-0005 | Favoritos y listas manuales persisten | Manual | Por asignar | Pendiente |
-| T-0006 | Búsqueda en biblioteca | Manual | Por asignar | Pendiente |
-| T-0007 | Filtro de notas de voz / no-música | Manual | Por asignar | Pendiente |
+| T-0001 | Arranque de app sin crash | Manual | Cubot KingKong ES 5, Android 16 | ✅ Ejecutada-OK (2026-12-21) |
+| T-0002 | Reproducción con pantalla apagada | Manual | Cubot KingKong ES 5, Android 16 | ✅ Ejecutada-OK (2026-12-21) |
+| T-0003 | Controles auriculares/Bluetooth | Manual | — | Pendiente (no probado) |
+| T-0004 | Cola, repeat, shuffle | Manual | Cubot KingKong ES 5, Android 16 | Parcial (cola básica OK; repeat/shuffle UI no implementados) |
+| T-0005 | Favoritos y listas manuales persisten | Manual | — | Pendiente — feature no implementada (sesión 13+) |
+| T-0006 | Búsqueda en biblioteca | Manual | — | Pendiente — feature no implementada (sesión 13+) |
+| T-0007 | Filtro de notas de voz / no-música | Manual | Cubot KingKong ES 5, Android 16 | ✅ Ejecutada-OK (implícito: 1000+ tracks sin notas de voz) |
+| T-0008 | Permiso runtime funciona | Manual | Cubot KingKong ES 5, Android 16 | ✅ Ejecutada-OK (2026-12-21) |
+| T-0009 | Notificación Media3 con metadatos | Manual | Cubot KingKong ES 5, Android 16 | ✅ Ejecutada-OK (2026-12-21) |
+| T-0010 | Audio focus (YouTube interrumpe) | Manual | Cubot KingKong ES 5, Android 16 | ✅ Ejecutada-OK (2026-12-21) |
+| T-0011 | Reproducción audible al click | Manual | Cubot KingKong ES 5, Android 16 | ✅ Ejecutada-OK (2026-12-21) |
 
 Estados: Pendiente · Ejecutada-OK · Ejecutada-FALLO · No aplica.
 
@@ -49,4 +53,4 @@ Estados: Pendiente · Ejecutada-OK · Ejecutada-FALLO · No aplica.
 | :core:media | TrackFilterTest (32) | 2026-12-15 | 32/32 OK (XML en testDebugUnitTest + testReleaseUnitTest) |
 | :core:data | TrackMapperTest (12) + LibraryRepositoryImplTest (21) | 2026-12-18 | 33/33 OK (XML en testDebugUnitTest) |
 
-**Última actualización:** sesión 5, 2026-12-15.
+**Última actualización:** sesión 11C, 2026-12-21 (validación empírica en Cubot KingKong ES 5, Android 16).

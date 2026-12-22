@@ -174,3 +174,14 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Verificación:** :app:compileDebugKotlin BUILD SUCCESSFUL in 2m 13s; :app:assembleDebug BUILD SUCCESSFUL in 1m 28s (96 tasks); APK 13 MB generada.
 - **Qué NO hay:** validación empírica en dispositivo real (instalar, ejecutar, lista carga, reproducción audible, notificación, audio focus, segundo plano). :feature:library separada. Design tokens.
 - **Por qué NO es checkpoint de producto:** falta validación empírica en dispositivo. La APK existe y compila, pero no se ha ejecutado en hardware real aún.
+
+## Hito V-0001 — 2026-12-21 — Validación empírica exitosa: vertical slice de reproducción funciona en dispositivo real
+- **Tipo:** hito de validación empírica (dispositivo real), NO checkpoint de producto v0.1 completo.
+- **Dispositivo:** Cubot KingKong ES 5, Android 16, app v0.1.0-alpha01 (APK debug 13 MB, commit `59e3c99`).
+- **Validado por Eduardo (tester):** app abre sin crash, permiso runtime funciona, 1000+ tracks cargan, click en track suena, notificación Media3 con metadatos aparece, audio focus funciona (YouTube pausa), segundo plano funciona (pantalla apagada). Sin errores visibles ni crashes.
+- **Qué cadena completa se validó:** MediaStore → TrackFilter → saveTracks (Room) → getAllTracks → LazyColumn → click → MediaController → ExoPlayer → audio → notificación Media3 → segundo plano → audio focus.
+- **Tests empíricos ejecutados:** T-0001 (arranque), T-0002 (segundo plano), T-0007 (filtro implícito), T-0008 (permiso), T-0009 (notificación), T-0010 (audio focus), T-0011 (audio audible). 7/7 en Cubot Android 16. Ver TEST_MATRIX.
+- **Pendiente de validación:** T-0003 (Bluetooth/auriculares). T-0004 (repeat/shuffle UI — no implementados). T-0005/T-0006 (favoritos/búsqueda — features no implementadas aún).
+- **Qué NO hay todavía (v0.1 incompleto):** UI glass completa (ADR-0011), búsqueda, favoritos, playlists manuales, carpetas, artists/albums views, repeat/shuffle UI, queue UI, verificación Bluetooth. UI actual es mínima (LazyColumn + Play/Pausa + Escanear).
+- **Por qué NO es checkpoint de producto:** v0.1 requiere "interfaz completa para sus casos/estados" (Prompt Maestro). La UI actual es mínima funcional, no completa. El hito P-0001 (checkpoint de producto v0.1) se registrará cuando la UI glass + funcionalidades estén completas y validadas.
+- **Hito siguiente:** `P-0001` — checkpoint de producto v0.1 completo (estimado: tras sesiones 12A/12B/12C + 13 + 14).
