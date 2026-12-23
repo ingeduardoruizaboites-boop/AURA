@@ -206,3 +206,19 @@ Eduardo expresó la visión UI/UX en sesión 11C:
 ## Aprobación
 
 Aprobado por Eduardo (2026-12-21) en sesión 11C. Estética glass (glassmorphism + transiciones premium), estructura Spotify-style (Home / Search / Your Library + MiniPlayer + FullPlayer), design tokens v0.1, y plan de implementación incremental en 3 sub-sesiones (12A, 12B, 12C) aprobados. La validación empírica de 11B2 (7/7 pruebas críticas pasadas en Cubot Android 16) es la base para esta decisión de UI completa.
+
+## Addendum 2026-12-22 — Glass sin blur real del fondo en v0.1
+
+Implementando los glass components (GlassCard, GlassButton, GlassIconButton) en sesión 12A, se identificó que `Modifier.blur` de Compose blurea el **propio contenido** del composable, no el fondo detrás. Para glassmorphism real (blur del fondo), se necesitaría `RenderEffect` del View layer o librerías como `haze` (dep nueva + complejidad).
+
+**Decisión v0.1:** translúcido + border sutil, **sin blur real del fondo**.
+
+Implementación actual:
+- Fondo: `AuraColors.DarkGlassSurface` (alpha 0.08) o `LightGlassSurface` (alpha 0.06)
+- Border: `1.dp` con `AuraColors.DarkGlassBorder` (alpha 0.12) o `LightGlassBorder` (alpha 0.08)
+- Forma: `RoundedCornerShape(AuraRadii.Medium)` / `Pill` / `CircleShape`
+- `isSystemInDarkTheme()` elige palette
+
+**Efecto visual:** look glass translúcido con border claro. No es glassmorphism "verdadero" (sin blur del fondo), pero se aproxima. Es la aproximación común en Android sin dependencias pesadas.
+
+**Blur real se evalúa en v0.2+.** Si el rendimiento y la complejidad lo justifican, se considera `haze` u otra técnica. Para v0.1, la estética glass se mantiene por translúcido + border.

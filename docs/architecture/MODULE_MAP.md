@@ -15,14 +15,20 @@ Mapa real de módulos, dependencias y contratos. Contrastado con `settings.gradl
 | :core:playback | `core/playback/` | android.library + kotlin.android | `com.aura.core.playback` | Media3, MediaSessionService, un deck, cola, controles, audio focus. | Un solo propietario de sesión; sin IA/DSP pesado. |
 | :feature:library | `feature/library/` | android.library + kotlin.android | `com.aura.feature.library` | Biblioteca, búsqueda, artistas/álbumes, favoritos, listas manuales, exclusiones. | No es fuente de verdad ni ejecuta análisis pesado. |
 
-**Estado real (sesión 11B2):**
+**Estado real (sesión 12A):**
 - `:core:domain`: Track, Playlist, RepeatMode; PlaybackController (setQueue List<Track>), LibraryRepository (7 métodos). 10 tests.
-- `:core:media`: TrackFilter + TrackFilterTest (32 tests); MediaStoreScanner. **`api(project(":core:domain"))`** (fix visibilidad transitiva).
-- `:core:data`: TrackEntity, TrackDao (7 queries), AuraDatabase, TrackMapper, LibraryRepositoryImpl (7 métodos). 33 tests. **`api(project(":core:domain"))` + `api(libs.androidx.room.runtime)`** (fix visibilidad transitiva).
-- `:core:playback`: Media3 1.5.0 — PlaybackControllerImpl + AuraMediaSessionService + manifest service mediaPlayback. **`api(project(":core:domain"))` + `api(media3-*)`** (fix visibilidad transitiva, 3er caso). Ahora sí incluido en `:app` (dep añadida en 11B2).
-- `app/`: **APP EJECUTABLE CON REPRODUCCIÓN** — MainActivity + Compose. Permiso runtime. scan→save→load. LibraryScreen (LazyColumn + TrackRow clickable + botones "Escanear" + "Play/Pausa"). MediaController (Media3) en LaunchedEffect (SessionToken + buildAsync + ListenableFuture + MoreExecutors.directExecutor). PlaybackControllerImpl(mediaController). Player.Listener.onIsPlayingChanged. Click TrackRow → setQueue + play. DisposableEffect release. Diagnostics.kt (ADR-0010): session log en getExternalFilesDir("diagnostics")/session-YYYY-MM-DD-HHmmss.log, formato [HH:mm:ss.SSS] EVENT | k=v, @Synchronized, 14 eventos. Deps: project(:core:data, :core:media, :core:playback) + Compose (bom, material3, activity-compose, ui, lifecycle-runtime-ktx) + core-ktx. Manifest: LAUNCHER + 4 permisos (READ_EXTERNAL_STORAGE maxSdk 32, READ_MEDIA_AUDIO, FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PLAYBACK) + theme builtin. APK debug: 13 MB (vs 8.5 MB 11B1 — Media3+Guava añadieron ~4.5 MB). Service MediaSessionService en merged manifest verificado.
-- `:feature:library`: esqueleto sin código (UI en :app; migración en sesión 12).
-- ADRs aprobadas: 0001-0010 (ADR-0010 Diagnostics log exportable).
+- `:core:media`: TrackFilter + TrackFilterTest (32 tests); MediaStoreScanner. **`api(project(":core:domain"))`**.
+- `:core:data`: TrackEntity, TrackDao (7 queries), AuraDatabase, TrackMapper, LibraryRepositoryImpl (7 métodos). 33 tests. **`api(project(":core:domain"))` + `api(libs.androidx.room.runtime)`**.
+- `:core:playback`: Media3 1.5.0 — PlaybackControllerImpl + AuraMediaSessionService + manifest service mediaPlayback. **`api(project(":core:domain"))` + `api(media3-*)`**.
+- `app/`: **APP EJECUTABLE CON REPRODUCCIÓN** (validada V-0001 en Cubot Android 16). MainActivity + Compose. Permiso runtime. scan→save→load. LibraryScreen minimal. MediaController + PlaybackControllerImpl + Play/Pausa. Diagnostics.kt. Manifest: LAUNCHER + 4 permisos. APK debug 13 MB. **Nueva dep: `implementation(project(":feature:library"))`** (declarada pero sin consumidor aún; refactor de MainActivity va en 12B).
+- `:feature:library`: **MÓDULO ACTIVADO (sesión 12A)** — design system glass:
+  - `design/DesignTokens.kt` (51 líneas): AuraColors (dark+light+shared), AuraSpacing (xs/sm/md/lg/xl), AuraRadii (Small/Medium/Large/Pill), AuraMotion (durations + easings)
+  - `design/GlassCard.kt` (33 líneas): composable glass card con isSystemInDarkTheme + background + border + RoundedCornerShape
+  - `design/GlassButton.kt` (51 líneas): glass pill button con clickable + ripple + RowScope content
+  - `design/GlassIconButton.kt` (48 líneas): glass circle icon button
+  - `plugins`: android.library + kotlin.android + **kotlin.compose**; `buildFeatures { compose = true }`. Deps: `api(project(":core:domain"))` + Compose (bom, ui, ui-graphics, material3, foundation). `libs.versions.toml`: nueva dep `androidx-foundation`.
+  - Sin navegación, sin ViewModels, sin screens aún (12B, 12C).
+- ADRs aprobadas: 0001-0011 (ADR-0011 visión UI/UX + addendum glass sin blur real).
 
 ## Módulos futuros (NO crear hasta su etapa)
 

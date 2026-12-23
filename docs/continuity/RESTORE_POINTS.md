@@ -185,3 +185,12 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Qué NO hay todavía (v0.1 incompleto):** UI glass completa (ADR-0011), búsqueda, favoritos, playlists manuales, carpetas, artists/albums views, repeat/shuffle UI, queue UI, verificación Bluetooth. UI actual es mínima (LazyColumn + Play/Pausa + Escanear).
 - **Por qué NO es checkpoint de producto:** v0.1 requiere "interfaz completa para sus casos/estados" (Prompt Maestro). La UI actual es mínima funcional, no completa. El hito P-0001 (checkpoint de producto v0.1) se registrará cuando la UI glass + funcionalidades estén completas y validadas.
 - **Hito siguiente:** `P-0001` — checkpoint de producto v0.1 completo (estimado: tras sesiones 12A/12B/12C + 13 + 14).
+
+## Hito C-0011 — 2026-12-22 — :feature:library con design system glass
+- **Tipo:** hito de configuración + código, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 12A — se actualiza tras push)
+- **Qué se hizo:** `:feature:library` activado con design system glass (ADR-0011). `build.gradle.kts` con plugin `kotlin.compose` + `buildFeatures { compose = true }` + deps Compose (`compose-bom`, `ui`, `ui-graphics`, `material3`, `foundation`) + `api(project(":core:domain"))`. Nueva dep `androidx-foundation` en `libs.versions.toml`. Archivos de design: `DesignTokens.kt` (AuraColors dark+light+shared, AuraSpacing, AuraRadii, AuraMotion), `GlassCard.kt`, `GlassButton.kt`, `GlassIconButton.kt` (translúcido + border sin blur real — ver addendum ADR-0011). `:app` con `implementation(project(":feature:library"))` (declarada, sin consumidor aún — refactor de MainActivity va en 12B).
+- **Verificación:** `./gradlew :feature:library:compileDebugKotlin --no-daemon` = BUILD SUCCESSFUL in 2m 1s (8 tasks: 7 executed, 1 up-to-date). `./gradlew :app:compileDebugKotlin --no-daemon` = BUILD SUCCESSFUL in 1m 21s (66 tasks: 37 executed, 21 from cache, 8 up-to-date) — sin regresión.
+- **Qué NO hay:** navegación (AuraNavHost, AuraBottomNav), ViewModels, screens (Home, Search, Library, Player), refactor de MainActivity. Todo eso va en 12B, 12C.
+- **Por qué NO es checkpoint de producto:** falta UI completa funcional. `:feature:library` tiene design tokens + componentes reutilizables, pero no se usan en ninguna pantalla aún. La UI de la app sigue siendo la mínima de 11B2.
+- **Hito siguiente:** `C-0012` (12B: navegación + Home + Library + ViewModels + refactor MainActivity), `C-0013` (12C: MiniPlayer + FullPlayer + transiciones + verificar en dispositivo), `P-0001` (v0.1 completo).
