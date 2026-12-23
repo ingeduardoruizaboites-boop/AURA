@@ -5,12 +5,12 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: pendiente (cierre sesión 12A)
+- Último commit funcional: `f5bfb0d` (docs coherencia 12A); código 12A en `e4f01d8`
 - APK: `app/build/outputs/apk/debug/app-debug.apk` 13 MB (validada V-0001 en Cubot Android 16)
 - Tests: `:core:domain` 10/10; `:core:media` 32/32; `:core:data` 33/33 (total 75 unitarios verdes)
 - Compilación: `:feature:library` BUILD SUCCESSFUL (design system glass); `:app` BUILD SUCCESSFUL (sin regresión)
 - Validación empírica: **V-0001** — 7/7 pruebas críticas OK en Cubot KingKong ES 5, Android 16
-- Working tree: cambios sin commitear (se cierra en 12A)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
