@@ -188,7 +188,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito C-0011 — 2026-12-22 — :feature:library con design system glass
 - **Tipo:** hito de configuración + código, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 12A — se actualiza tras push)
+- **Commit:** `e4f01d8` (feat(feature): :feature:library design system glass — DesignTokens + GlassCard/GlassButton/GlassIconButton (ADR-0011); addendum glass sin blur real)
 - **Qué se hizo:** `:feature:library` activado con design system glass (ADR-0011). `build.gradle.kts` con plugin `kotlin.compose` + `buildFeatures { compose = true }` + deps Compose (`compose-bom`, `ui`, `ui-graphics`, `material3`, `foundation`) + `api(project(":core:domain"))`. Nueva dep `androidx-foundation` en `libs.versions.toml`. Archivos de design: `DesignTokens.kt` (AuraColors dark+light+shared, AuraSpacing, AuraRadii, AuraMotion), `GlassCard.kt`, `GlassButton.kt`, `GlassIconButton.kt` (translúcido + border sin blur real — ver addendum ADR-0011). `:app` con `implementation(project(":feature:library"))` (declarada, sin consumidor aún — refactor de MainActivity va en 12B).
 - **Verificación:** `./gradlew :feature:library:compileDebugKotlin --no-daemon` = BUILD SUCCESSFUL in 2m 1s (8 tasks: 7 executed, 1 up-to-date). `./gradlew :app:compileDebugKotlin --no-daemon` = BUILD SUCCESSFUL in 1m 21s (66 tasks: 37 executed, 21 from cache, 8 up-to-date) — sin regresión.
 - **Qué NO hay:** navegación (AuraNavHost, AuraBottomNav), ViewModels, screens (Home, Search, Library, Player), refactor de MainActivity. Todo eso va en 12B, 12C.
