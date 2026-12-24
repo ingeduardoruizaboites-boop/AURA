@@ -15,20 +15,24 @@ Mapa real de módulos, dependencias y contratos. Contrastado con `settings.gradl
 | :core:playback | `core/playback/` | android.library + kotlin.android | `com.aura.core.playback` | Media3, MediaSessionService, un deck, cola, controles, audio focus. | Un solo propietario de sesión; sin IA/DSP pesado. |
 | :feature:library | `feature/library/` | android.library + kotlin.android | `com.aura.feature.library` | Biblioteca, búsqueda, artistas/álbumes, favoritos, listas manuales, exclusiones. | No es fuente de verdad ni ejecuta análisis pesado. |
 
-**Estado real (sesión 12A):**
+**Estado real (sesión 12B1):**
 - `:core:domain`: Track, Playlist, RepeatMode; PlaybackController (setQueue List<Track>), LibraryRepository (7 métodos). 10 tests.
 - `:core:media`: TrackFilter + TrackFilterTest (32 tests); MediaStoreScanner. **`api(project(":core:domain"))`**.
 - `:core:data`: TrackEntity, TrackDao (7 queries), AuraDatabase, TrackMapper, LibraryRepositoryImpl (7 métodos). 33 tests. **`api(project(":core:domain"))` + `api(libs.androidx.room.runtime)`**.
 - `:core:playback`: Media3 1.5.0 — PlaybackControllerImpl + AuraMediaSessionService + manifest service mediaPlayback. **`api(project(":core:domain"))` + `api(media3-*)`**.
-- `app/`: **APP EJECUTABLE CON REPRODUCCIÓN** (validada V-0001 en Cubot Android 16). MainActivity + Compose. Permiso runtime. scan→save→load. LibraryScreen minimal. MediaController + PlaybackControllerImpl + Play/Pausa. Diagnostics.kt. Manifest: LAUNCHER + 4 permisos. APK debug 13 MB. **Nueva dep: `implementation(project(":feature:library"))`** (declarada pero sin consumidor aún; refactor de MainActivity va en 12B).
-- `:feature:library`: **MÓDULO ACTIVADO (sesión 12A)** — design system glass:
-  - `design/DesignTokens.kt` (51 líneas): AuraColors (dark+light+shared), AuraSpacing (xs/sm/md/lg/xl), AuraRadii (Small/Medium/Large/Pill), AuraMotion (durations + easings)
-  - `design/GlassCard.kt` (33 líneas): composable glass card con isSystemInDarkTheme + background + border + RoundedCornerShape
-  - `design/GlassButton.kt` (51 líneas): glass pill button con clickable + ripple + RowScope content
-  - `design/GlassIconButton.kt` (48 líneas): glass circle icon button
-  - `plugins`: android.library + kotlin.android + **kotlin.compose**; `buildFeatures { compose = true }`. Deps: `api(project(":core:domain"))` + Compose (bom, ui, ui-graphics, material3, foundation). `libs.versions.toml`: nueva dep `androidx-foundation`.
-  - Sin navegación, sin ViewModels, sin screens aún (12B, 12C).
-- ADRs aprobadas: 0001-0011 (ADR-0011 visión UI/UX + addendum glass sin blur real).
+- `app/`: **APP EJECUTABLE CON REPRODUCCIÓN** (validada V-0001 en Cubot Android 16). MainActivity + Compose. Permiso runtime. scan→save→load. LibraryScreen minimal. MediaController + PlaybackControllerImpl + Play/Pausa. Diagnostics.kt. Manifest: LAUNCHER + 4 permisos. APK debug 13 MB. Dep `implementation(project(":feature:library"))` declarada. **En 12B1 NO se tocó `:app`** — sigue como en 11B2 (reproducción validada V-0001 intacta).
+- `:feature:library`: **COMPLETO PARA 12B1** (design system + navegación + screens funcionales):
+  - `design/`: DesignTokens, GlassCard, GlassButton, GlassIconButton
+  - `navigation/`: `Screen.kt` (sealed: Home, Search, Library), `AuraBottomNav.kt` (GlassCard + Row + 3 NavItem con Icons.AutoMirrored.Filled.List para Library), `AuraNavHost.kt` (NavHost con 3 composable(route) + libraryRepository param)
+  - `state/`: `LibraryUiState.kt` (sealed: Loading/Empty/Success(tracks)/Error(message))
+  - `components/`: `TrackItem.kt` (GlassCard clickable + title + artist-album), `SectionHeader.kt` (titleLarge)
+  - `screens/library/`: `LibraryViewModel.kt` (ViewModel + StateFlow + viewModelScope + loadTracks + Factory), `LibraryScreen.kt` (viewModel(factory) + collectAsStateWithLifecycle + when(uiState) + LazyColumn con TrackItem)
+  - `screens/home/`: `HomeScreen.kt` funcional mínimo (LaunchedEffect + track count + SectionHeader + "Próximamente" para secciones complejas; sin ViewModel aún)
+  - `screens/search/`: `SearchScreen.kt` placeholder ("Próximamente: búsqueda — sesión 13")
+  - `src/test/`: `LibraryViewModelTest.kt` (4 tests: init→Success, init→Empty, init→Error, loadTracks→refresh). `FakeLibraryRepository` con 7 métodos.
+  - Deps nuevas (TOML): `androidx-navigation-compose`, `lifecycle-viewmodel-compose`, `lifecycle-viewmodel-ktx`, `lifecycle-runtime-compose`, `kotlinx-coroutines-android`, `kotlinx-coroutines-test`, `material-icons-core`
+  - Compila. 4 tests verdes. Sin ViewModel para Home/Search. Sin Player UI (12C). Sin Search funcional (13). Sin Favorites/Playlists (13). Sin Artists/Albums/Folders/Repeat/Shuffle UI (14).
+- ADRs aprobadas: 0001-0011.
 
 ## Módulos futuros (NO crear hasta su etapa)
 

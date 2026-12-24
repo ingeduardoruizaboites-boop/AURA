@@ -52,5 +52,6 @@ Estados: Pendiente · Ejecutada-OK · Ejecutada-FALLO · No aplica.
 | :core:domain | TrackTest (3) + PlaylistTest (4) + RepeatModeTest (3) | 2026-12-15 | 10/10 OK (XML en build/test-results) |
 | :core:media | TrackFilterTest (32) | 2026-12-15 | 32/32 OK (XML en testDebugUnitTest + testReleaseUnitTest) |
 | :core:data | TrackMapperTest (12) + LibraryRepositoryImplTest (21) | 2026-12-18 | 33/33 OK (XML en testDebugUnitTest) |
+| :feature:library | LibraryViewModelTest (4) | 2026-12-23 | 4/4 OK (XML en testDebugUnitTest) |
 
-**Última actualización:** sesión 11C, 2026-12-21 (validación empírica en Cubot KingKong ES 5, Android 16).
+**Última actualización:** sesión 12B1, 2026-12-23 (navegación + screens funcionales; 4 tests nuevos en feature:library; 79 tests totales).
