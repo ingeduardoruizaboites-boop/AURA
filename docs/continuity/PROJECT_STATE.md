@@ -5,12 +5,12 @@
 
 ## Estado del repositorio
 - Rama: `main`
-- Último commit funcional: pendiente (cierre sesión 12B2b)
+- Último commit funcional: `8fb7899` (docs coherencia 12B2b); código 12B2b en `f932c10`
 - APK: `app/build/outputs/apk/debug/app-debug.apk` 12 MB (UI glass; **reproducción NO funciona en este estado intermedio**)
 - Tests: `:core:domain` 10/10; `:core:media` 32/32; `:core:data` 33/33; `:feature:library` 4/4 (total **79 unitarios verdes**; sin tests nuevos en 12B2b)
 - Compilación: `:app` BUILD SUCCESSFUL con `MainAppRoot` renderizando UI glass
 - Validación empírica: **V-0001** — válido para APK 12B1 (versión anterior con reproducción). **No aplica a 12B2b** (regresión temporal esperada)
-- Working tree: cambios sin commitear (se cierra en 12B2b)
+- Working tree: limpio, sincronizado con `origin/main`
 
 ## Existe en el repo
 - 6 módulos con `build.gradle.kts`.
