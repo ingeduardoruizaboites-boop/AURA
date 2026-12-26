@@ -214,3 +214,15 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Qué NO hay:** `MainActivity` usando `MainAppRoot` (12B2b). Scan→save→load conectado a `MainAppRoot` (12B2b). `MediaController` + `PlaybackControllerImpl` + `onTrackClick` callback en `MainAppRoot` (12B2c). Botón rescan UI (12C/13). APK regenerada (12B2c).
 - **Por qué NO es checkpoint de producto:** `MainAppRoot` compila pero no se renderiza. La UI glass no se ve aún en pantalla. Reproducción validada V-0001 sigue intacta via `AppRoot`.
 - **Hito siguiente:** `C-0014` (12B2b: `setContent { MainAppRoot() }` + scan→save→load conectado + verificar compile). `C-0015` (12B2c: MediaController + PlaybackControllerImpl + onTrackClick + APK + verificar dispositivo). `P-0001` (v0.1 completo).
+
+
+## Hito C-0014 — 2026-12-26 — `MainAppRoot` activado: UI glass renderizada (reproducción temporalmente rota)
+- **Tipo:** hito de configuración + código, NO checkpoint de producto. **Estado intermedio con regresión temporal de reproducción**.
+- **Commit:** (pendiente de commitear en cierre de sesión 12B2b — se actualiza tras push)
+- **Qué se hizo:** `MainActivity.setContent { MaterialTheme { MainAppRoot() } }`. `MainAppRoot.kt` (164 líneas) completo: permission state (`hasPermission` + `rememberLauncherForActivityResult`), `LaunchedEffect(hasPermission)` con `MediaStoreScanner.scan() → libraryRepository.saveTracks()`, `initialScanDone` state, `when` con 3 branches (PermissionRequestScreen / LoadingScreen / Scaffold+AuraBottomNav+AuraNavHost), sub-composables `PermissionRequestScreen` y `LoadingScreen`. `onNavigate` con patrón Compose Navigation.
+- **Verificación:** `:app:compileDebugKotlin` BUILD SUCCESSFUL (37s); `:app:assembleDebug` BUILD SUCCESSFUL in 2m 27s (115 tasks); APK 12 MB (`app/build/outputs/apk/debug/app-debug.apk`, Android package válido).
+- **Estado de la app (honestidad):** UI glass renderizada (3 tabs + Home count + Library tracks + Search placeholder). **Reproducción NO funciona** — `MainAppRoot` no tiene MediaController ni onTrackClick aún. `AppRoot`/`LibraryScreen`/`TrackRow` en `:app` son dead code (warnings esperados, se eliminan en 12B2c).
+- **V-0001:** sigue válido para APK 12B1 (versión anterior con reproducción). La app 12B2b no reproduce — V-0001 no aplica a este estado intermedio. Se re-valida en 12B2c.
+- **Qué NO hay:** MediaController + PlaybackControllerImpl en `MainAppRoot` (12B2c). `onTrackClick` callback en `AuraNavHost`+`LibraryScreen` (12B2c). Eliminación de `AppRoot`/`LibraryScreen`/`TrackRow` dead code (12B2c). MiniPlayer + FullPlayer (12C). Verificación en dispositivo de 12B2b (pendiente — la verificación en dispositivo va al cierre de 12B2c).
+- **Por qué NO es checkpoint de producto:** reproducción rota (regresión temporal). `:app` no cumple V-0001 en este estado intermedio. P-0001 sigue pendiente.
+- **Hito siguiente:** `C-0015` (12B2c: MediaController + PlaybackControllerImpl + onTrackClick callback + eliminar dead code + APK + verificar dispositivo → reproducción restaurada V-0001 re-validado). `C-0016` (12C: MiniPlayer + FullPlayer + transiciones). `P-0001` (v0.1 completo).
