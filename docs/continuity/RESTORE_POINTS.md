@@ -208,7 +208,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito C-0013 — 2026-12-26 — `MainAppRoot` creado (coexistente con `AppRoot`): prepara 12B2b
 - **Tipo:** hito de configuración + código, NO checkpoint de producto.
-- **Commit:** (pendiente de commitear en cierre de sesión 12B2a — se actualiza tras push)
+- **Commit:** `e1a4bb4` (feat(app): MainAppRoot creado (coexistente con AppRoot) — nav + feature:library + Scaffold; :app validada V-0001 intacta (C-0013))
 - **Qué se hizo:** `MainAppRoot.kt` (56 líneas) en `:app`. Composable que integra `rememberNavController()` + `remember { LibraryRepositoryImpl(AuraDatabase...) }` + `Scaffold(bottomBar = { AuraBottomNav(...) })` + `AuraNavHost(navController, libraryRepository, modifier)`. `onNavigate` con `popUpTo(graph.startDestinationId) { saveState = true }`, `launchSingleTop = true`, `restoreState = true`. **NO se renderiza aún** — `MainActivity.setContent` sigue con `AppRoot()` (app validada V-0001 intacta). Dep nueva `navigation-compose` en `:app/build.gradle.kts`.
 - **Verificación:** `./gradlew :app:compileDebugKotlin --no-daemon` = BUILD SUCCESSFUL in 1m 56s (66 tasks: 1 executed, 65 up-to-date). Coexistencia confirmada: `MainAppRoot` grep en MainActivity=0, `AppRoot()` grep=2 (definición + llamada en `setContent`).
 - **Qué NO hay:** `MainActivity` usando `MainAppRoot` (12B2b). Scan→save→load conectado a `MainAppRoot` (12B2b). `MediaController` + `PlaybackControllerImpl` + `onTrackClick` callback en `MainAppRoot` (12B2c). Botón rescan UI (12C/13). APK regenerada (12B2c).
