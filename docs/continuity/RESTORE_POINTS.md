@@ -204,3 +204,13 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 - **Qué NO hay:** `:app` usando el feature (refactor MainActivity → 12B2). MiniPlayer + FullPlayer + transiciones (12C). HomeViewModel completo (13). Search funcional (13). Favorites/Playlists (13). Artists/Albums/Folders + Repeat/Shuffle UI + Queue UI (14). Bluetooth verification (14).
 - **Por qué NO es checkpoint de producto:** la app instalable todavía no usa el feature. La UI glass está compilando pero no se ve en pantalla. P-0001 (checkpoint producto v0.1) sigue pendiente.
 - **Hito siguiente:** `C-0013` (12B2: refactor MainActivity + app usa AuraNavHost + verificar en dispositivo), `C-0014` (12C: MiniPlayer + FullPlayer + transiciones + verificar), `P-0001` (v0.1 completo).
+
+
+## Hito C-0013 — 2026-12-26 — `MainAppRoot` creado (coexistente con `AppRoot`): prepara 12B2b
+- **Tipo:** hito de configuración + código, NO checkpoint de producto.
+- **Commit:** (pendiente de commitear en cierre de sesión 12B2a — se actualiza tras push)
+- **Qué se hizo:** `MainAppRoot.kt` (56 líneas) en `:app`. Composable que integra `rememberNavController()` + `remember { LibraryRepositoryImpl(AuraDatabase...) }` + `Scaffold(bottomBar = { AuraBottomNav(...) })` + `AuraNavHost(navController, libraryRepository, modifier)`. `onNavigate` con `popUpTo(graph.startDestinationId) { saveState = true }`, `launchSingleTop = true`, `restoreState = true`. **NO se renderiza aún** — `MainActivity.setContent` sigue con `AppRoot()` (app validada V-0001 intacta). Dep nueva `navigation-compose` en `:app/build.gradle.kts`.
+- **Verificación:** `./gradlew :app:compileDebugKotlin --no-daemon` = BUILD SUCCESSFUL in 1m 56s (66 tasks: 1 executed, 65 up-to-date). Coexistencia confirmada: `MainAppRoot` grep en MainActivity=0, `AppRoot()` grep=2 (definición + llamada en `setContent`).
+- **Qué NO hay:** `MainActivity` usando `MainAppRoot` (12B2b). Scan→save→load conectado a `MainAppRoot` (12B2b). `MediaController` + `PlaybackControllerImpl` + `onTrackClick` callback en `MainAppRoot` (12B2c). Botón rescan UI (12C/13). APK regenerada (12B2c).
+- **Por qué NO es checkpoint de producto:** `MainAppRoot` compila pero no se renderiza. La UI glass no se ve aún en pantalla. Reproducción validada V-0001 sigue intacta via `AppRoot`.
+- **Hito siguiente:** `C-0014` (12B2b: `setContent { MainAppRoot() }` + scan→save→load conectado + verificar compile). `C-0015` (12B2c: MediaController + PlaybackControllerImpl + onTrackClick + APK + verificar dispositivo). `P-0001` (v0.1 completo).
