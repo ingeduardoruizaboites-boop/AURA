@@ -218,7 +218,7 @@ Se creará tras el primer `BUILD SUCCESSFUL` con pruebas pertinentes pasando.
 
 ## Hito C-0014 — 2026-12-26 — `MainAppRoot` activado: UI glass renderizada (reproducción temporalmente rota)
 - **Tipo:** hito de configuración + código, NO checkpoint de producto. **Estado intermedio con regresión temporal de reproducción**.
-- **Commit:** (pendiente de commitear en cierre de sesión 12B2b — se actualiza tras push)
+- **Commit:** `f932c10` (feat(app): MainAppRoot activado — UI glass visible (3 tabs + Home + Library + Search placeholder); reproducción temporalmente rota (C-0014))
 - **Qué se hizo:** `MainActivity.setContent { MaterialTheme { MainAppRoot() } }`. `MainAppRoot.kt` (164 líneas) completo: permission state (`hasPermission` + `rememberLauncherForActivityResult`), `LaunchedEffect(hasPermission)` con `MediaStoreScanner.scan() → libraryRepository.saveTracks()`, `initialScanDone` state, `when` con 3 branches (PermissionRequestScreen / LoadingScreen / Scaffold+AuraBottomNav+AuraNavHost), sub-composables `PermissionRequestScreen` y `LoadingScreen`. `onNavigate` con patrón Compose Navigation.
 - **Verificación:** `:app:compileDebugKotlin` BUILD SUCCESSFUL (37s); `:app:assembleDebug` BUILD SUCCESSFUL in 2m 27s (115 tasks); APK 12 MB (`app/build/outputs/apk/debug/app-debug.apk`, Android package válido).
 - **Estado de la app (honestidad):** UI glass renderizada (3 tabs + Home count + Library tracks + Search placeholder). **Reproducción NO funciona** — `MainAppRoot` no tiene MediaController ni onTrackClick aún. `AppRoot`/`LibraryScreen`/`TrackRow` en `:app` son dead code (warnings esperados, se eliminan en 12B2c).
